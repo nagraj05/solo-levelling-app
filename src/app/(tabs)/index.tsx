@@ -1,8 +1,8 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Clock3, Plus } from 'lucide-react-native';
+import { Clock3 } from 'lucide-react-native';
 import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
 import { DungeonRow, QuestRow } from '@/components/dungeon-card';
 import { GateArt } from '@/components/gate-art';
@@ -48,19 +48,7 @@ export default function QuestsScreen() {
   const allDone = quests.length > 0 && done === quests.length;
 
   return (
-    <Screen
-      eyebrow="Solo Leveling"
-      title="Quests"
-      right={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Open a new dungeon"
-          onPress={() => router.push('/create')}
-          className="h-12 w-12 items-center justify-center border border-shadow bg-accent active:opacity-80"
-          style={{ boxShadow: `0px 0px 16px ${palette.accent}90` }}>
-          <Plus color="#FFFFFF" size={25} strokeWidth={2.6} />
-        </Pressable>
-      }>
+    <Screen eyebrow="Solo Leveling" title="Quests">
       <HunterCard className="mb-5" hunter={hunter} />
 
       {loading && challenges.length === 0 ? (
