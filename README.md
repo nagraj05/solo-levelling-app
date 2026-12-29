@@ -32,7 +32,7 @@ A habit app for Android that runs your day like the System from Solo Leveling.
 
 Pick a habit and commit to it for 21 days. Each habit becomes a dungeon, each day a quest, and every quest you finish earns EXP toward your hunter level and rank.
 
-It works offline and needs no account. Your progress stays on your phone, and you can save it to a file and restore it on another one.
+It works offline and needs no account; only checking for updates uses the internet. Your progress stays on your phone, and you can save it to a file and restore it on another one.
 
 ---
 
@@ -49,6 +49,7 @@ It works offline and needs no account. Your progress stays on your phone, and yo
 | 👤 **Shadow army** | Each cleared dungeon adds a shadow |
 | 🔔 **Reminders** | A daily notification at each quest's time, skipped once it's done |
 | 💾 **Backup** | Save everything to one file and restore it on any phone |
+| ⬆️ **Updates** | Check GitHub for a new version from Settings |
 
 ---
 

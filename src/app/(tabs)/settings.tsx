@@ -5,6 +5,7 @@ import { Alert, Linking, Pressable, Switch, Text, View } from 'react-native';
 import { AvatarPortrait } from '@/components/avatar-portrait';
 import { Screen } from '@/components/screen';
 import { SystemPanel } from '@/components/system-panel';
+import { UpdatePanel } from '@/components/update-panel';
 import { palette } from '@/constants/palette';
 import { giveFeedback } from '@/lib/feedback';
 import { useHunterStore } from '@/store/hunter-store';
@@ -87,6 +88,8 @@ export default function SettingsScreen() {
         <View className="my-1.5 h-px bg-line" />
         <SettingLink icon={BookOpen} label="Rules and ranks" onPress={() => router.push('/guide')} />
       </SystemPanel>
+
+      <UpdatePanel />
     </Screen>
   );
 }
