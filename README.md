@@ -1,56 +1,208 @@
-# Welcome to your Expo app 👋
+<div align="center">
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
-
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+               ███████╗ ██████╗ ██╗      ██████╗
+               ██╔════╝██╔═══██╗██║     ██╔═══██╗
+               ███████╗██║   ██║██║     ██║   ██║
+               ╚════██║██║   ██║██║     ██║   ██║
+               ███████║╚██████╔╝███████╗╚██████╔╝
+               ╚══════╝ ╚═════╝ ╚══════╝ ╚═════╝
+██╗     ███████╗██╗   ██╗███████╗██╗     ██╗███╗   ██╗ ██████╗
+██║     ██╔════╝██║   ██║██╔════╝██║     ██║████╗  ██║██╔════╝
+██║     █████╗  ██║   ██║█████╗  ██║     ██║██╔██╗ ██║██║  ███╗
+██║     ██╔══╝  ╚██╗ ██╔╝██╔══╝  ██║     ██║██║╚██╗██║██║   ██║
+███████╗███████╗ ╚████╔╝ ███████╗███████╗██║██║ ╚████║╚██████╔╝
+╚══════╝╚══════╝  ╚═══╝  ╚══════╝╚══════╝╚═╝╚═╝  ╚═══╝ ╚═════╝
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+**Your habits are daily quests. Level up for real.**  
+A habit app for Android that runs your day like the System from Solo Leveling.
 
-### Other setup steps
+![Expo](https://img.shields.io/badge/Expo_SDK-58-05070D?style=flat-square&logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-0.88-4CC9FF?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Reanimated](https://img.shields.io/badge/Reanimated-4.7-7C5CFC?style=flat-square)
+![SQLite](https://img.shields.io/badge/SQLite-on_device-003B57?style=flat-square&logo=sqlite&logoColor=white)
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+</div>
 
-## Learn more
+---
 
-To learn more about developing your project with Expo, look at the following resources:
+## ✦ What is Solo Leveling?
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Pick a habit and commit to it for 21 days. Each habit becomes a dungeon, each day a quest, and every quest you finish earns EXP toward your hunter level and rank.
 
-## Join the community
+It works offline and needs no account. Your progress stays on your phone, and you can save it to a file and restore it on another one.
 
-Join our community of developers creating universal apps.
+---
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## ✦ Features
+
+| | |
+|---|---|
+| ⚔️ **Daily quests** | Complete a habit with one tap before midnight |
+| 🌀 **21-day dungeons** | Finish at least 11 days to clear one, graded C to S |
+| 📈 **Levels and ranks** | One hunter level across all quests, from E-rank to S-rank |
+| ✨ **Side quests** | Finish every quest and get a small bonus offer, with a timer to accept it |
+| 🩸 **Penalty quests** | Miss a day, then clear a penalty the next day to save your streak |
+| 🔥 **Celebrations** | Full-screen level-up and rank-up pages, plus a flame every 5 days of a streak |
+| 👤 **Shadow army** | Each cleared dungeon adds a shadow |
+| 🔔 **Reminders** | A daily notification at each quest's time, skipped once it's done |
+| 💾 **Backup** | Save everything to one file and restore it on any phone |
+
+---
+
+## ✦ How Leveling Works
+
+| Action | EXP |
+|---|---|
+| Complete a daily quest | 20 |
+| Complete a side quest | 10 or 15 |
+| Clear a dungeon | 60 to 300, by grade |
+
+| Days completed | Grade | Bonus EXP |
+|---|---|---|
+| 21 | S | 300 |
+| 18 to 20 | A | 200 |
+| 15 to 17 | B | 120 |
+| 11 to 14 | C | 60 |
+| 10 or fewer | Failed | None |
+
+| Rank | E | D | C | B | A | S |
+|---|---|---|---|---|---|---|
+| **From level** | 1 | 10 | 20 | 35 | 50 | 75 |
+
+- Going from level `L` to the next costs `50 + 10 × L` EXP.
+- Missing a day never takes EXP away. Undoing a quest does.
+- A penalty quest can save each quest's streak once every 7 days. The missed day still shows as missed.
+
+The rules live in [`src/lib/system.ts`](src/lib/system.ts).
+
+---
+
+## ✦ Install
+
+1. Download the APK from the [latest release](https://github.com/nagraj05/solo-levelling-app/releases/latest) on your phone.
+2. Open it and allow installs from your browser when Android asks.
+3. On Android 14 or newer, allow the app under **Alarms & reminders** in your phone's settings, so reminders arrive on time.
+
+The APK needs a 64-bit (arm64) phone.
+
+---
+
+## ✦ Tech Stack
+
+| Layer | Tech |
+|---|---|
+| Framework | Expo SDK 58, React Native 0.88, React 19 |
+| Language | TypeScript |
+| Navigation | Expo Router |
+| Storage | expo-sqlite |
+| State | Zustand |
+| Styling | NativeWind |
+| Animation | Reanimated, react-native-svg |
+| Forms | React Hook Form, Zod |
+| Sound and alerts | expo-audio, expo-notifications |
+| Builds | EAS Build |
+
+---
+
+## ✦ Requirements
+
+- [Bun](https://bun.sh)
+- [Node.js](https://nodejs.org)
+- A free [Expo account](https://expo.dev/signup), to build in the cloud
+- An Android phone with USB debugging on, and [adb](https://developer.android.com/tools/adb)
+
+---
+
+## ✦ Getting Started
+
+```bash
+# 1. Clone the project
+git clone https://github.com/nagraj05/solo-levelling-app.git
+cd solo-levelling-app
+
+# 2. Install the exact package versions
+bun install --frozen-lockfile
+
+# 3. Build the development app on Expo, then install it on your phone
+bunx eas-cli build --platform android --profile development
+
+# 4. Let the phone reach the dev server over USB
+adb reverse tcp:8081 tcp:8081
+
+# 5. Start the dev server and open the app
+bunx expo start --dev-client
+```
+
+Building from your own fork? Change `owner`, `extra.eas.projectId` and `android.package` in `app.json` first.
+
+Before committing, run:
+
+```bash
+bunx tsc --noEmit
+bunx expo lint
+```
+
+---
+
+## ✦ Project Structure
+
+```
+solo-levelling-app/
+├── assets/
+│   ├── images/              <- app icon, splash and notification icon
+│   └── sounds/              <- generated sound effects
+├── scripts/
+│   └── generate-sounds.js   <- makes every sound in assets/sounds
+├── src/
+│   ├── app/                 <- screens (Expo Router)
+│   │   ├── (tabs)/          <- Quests, Status, Army, Settings
+│   │   ├── awakening.tsx    <- first-launch intro, name and avatar
+│   │   ├── create.tsx       <- new quest in three steps
+│   │   └── challenge/       <- one dungeon's 21-day path
+│   ├── components/          <- System windows, cards and animations
+│   ├── constants/           <- colors and theme
+│   ├── db/                  <- SQLite tables, migrations and backup
+│   ├── hooks/               <- quest completion, backup, animation helpers
+│   ├── lib/                 <- game rules, quest lists, reminders, dates
+│   ├── store/               <- Zustand stores
+│   └── types/               <- shared types
+├── app.json                 <- app config
+├── eas.json                 <- build profiles
+└── ROADMAP.md               <- design notes and what comes next
+```
+
+---
+
+## ✦ Make It Yours
+
+| Change | Where |
+|---|---|
+| Side quests | [`src/lib/side-quests.ts`](src/lib/side-quests.ts) |
+| Penalty tasks | [`src/lib/penalties.ts`](src/lib/penalties.ts) |
+| EXP, ranks and grades | [`src/lib/system.ts`](src/lib/system.ts) |
+| Colors | [`src/constants/palette.ts`](src/constants/palette.ts) |
+| Sounds | Edit [`scripts/generate-sounds.js`](scripts/generate-sounds.js), then run `node scripts/generate-sounds.js` |
+
+---
+
+## ✦ Deployment
+
+```bash
+# Standalone APK that runs without a dev server
+bunx eas-cli build --platform android --profile preview
+```
+
+Download the APK from the build page and attach it to a [GitHub release](https://github.com/nagraj05/solo-levelling-app/releases/new).
+
+---
+
+<div align="center">
+
+*Personal fan project. Not affiliated with or endorsed by the owners of Solo Leveling.*
+
+**The System has chosen you. Arise.**
+
+</div>
