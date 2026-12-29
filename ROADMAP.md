@@ -215,7 +215,7 @@ This is a personal app, so it uses the Solo Leveling name and theme. If it is ev
 
 | Change | Why |
 |---|---|
-| `hunter` table: name, equipped title, created date | Profile |
+| `hunter` table: name, avatar (done); equipped title (later) | Profile |
 | `exp_events` table: type, amount, source, date, unique per source | Level is calculated from this log, so undo stays correct and nothing is counted twice |
 | `side_quests` table: date, task, EXP, status (done) | One offer per day, and its history |
 | `shadows` table: challenge, name, grade, date | Army |
@@ -265,7 +265,8 @@ Existing challenges must survive every upgrade. When EXP first ships, past compl
 - [x] Level-up and rank-up windows
 - [x] Sound and vibration for quest, level-up, rank-up and undo
 - [x] Side quests, with history on Status
-- [ ] Awakening onboarding
+- [x] Awakening onboarding: intro, name and a 2D avatar
+- [ ] 3D fighters for the avatar picker (needs models and a new Expo build)
 
 **Done when:** completing a quest visibly moves your level, and undoing it moves it back.
 

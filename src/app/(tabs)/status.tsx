@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { useCallback } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { AvatarPortrait } from '@/components/avatar-portrait';
 import { ExpBar } from '@/components/exp-bar';
 import { RankBadge } from '@/components/rank-badge';
 import { Screen } from '@/components/screen';
@@ -14,6 +15,7 @@ import { useNow } from '@/hooks/use-now';
 import { addDays, formatShortDate, fromDateKey, toDateKey } from '@/lib/date';
 import { clearGradeFor, getDungeon, getHunter, getStreaks, rankColor, ranks } from '@/lib/system';
 import { useChallengeStore } from '@/store/challenge-store';
+import { useHunterStore } from '@/store/hunter-store';
 import { sideQuestExp, useSideQuestStore } from '@/store/side-quest-store';
 
 const WEEKS = 5;
@@ -21,6 +23,7 @@ const WEEKS = 5;
 export default function StatusScreen() {
   const db = useSQLiteContext();
   const challenges = useChallengeStore((state) => state.challenges);
+  const profile = useHunterStore((state) => state.profile);
   const completedDates = useChallengeStore((state) => state.completedDates);
   const sideQuests = useSideQuestStore((state) => state.completed);
   const loadChallenges = useChallengeStore((state) => state.loadChallenges);
@@ -43,8 +46,16 @@ export default function StatusScreen() {
     <Screen eyebrow="Hunter" title="Status">
       <SystemPanel className="mb-4" glow>
         <View className="mb-5 items-center">
-          <RankBadge letter={hunter.rank} color={rankColor(hunter.rank)} size={124} />
-          <Text className="mt-2 font-display text-5xl text-ink">LEVEL {hunter.level}</Text>
+          {profile ? (
+            <>
+              <AvatarPortrait id={profile.avatar} size={148} />
+              <View className="-mt-9 rounded-full bg-surface">
+                <RankBadge letter={hunter.rank} color={rankColor(hunter.rank)} size={72} />
+              </View>
+              <Text className="mt-1 font-label text-xl uppercase tracking-[3px] text-system">{profile.name}</Text>
+            </>
+          ) : null}
+          <Text className="font-display text-5xl text-ink">LEVEL {hunter.level}</Text>
           <Text className="font-label text-base text-muted">
             {nextRank ? `${nextRank.rank}-rank unlocks at level ${nextRank.fromLevel}` : 'Highest rank reached'}
           </Text>

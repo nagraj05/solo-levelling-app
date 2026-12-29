@@ -4,9 +4,10 @@ import { Vibration } from 'react-native';
 
 import { useSettingsStore } from '@/store/settings-store';
 
-export type FeedbackKind = 'quest' | 'level' | 'rank' | 'undo' | 'offer';
+export type FeedbackKind = 'quest' | 'level' | 'rank' | 'undo' | 'offer' | 'heartbeat' | 'slash';
 
-const sounds: Record<FeedbackKind, number> = {
+/** Kinds without a sound only vibrate. */
+const sounds: Partial<Record<FeedbackKind, number>> = {
   quest: require('@/assets/sounds/quest.wav'),
   level: require('@/assets/sounds/level.wav'),
   rank: require('@/assets/sounds/rank.wav'),
@@ -24,6 +25,8 @@ const vibrations: Record<FeedbackKind, number[]> = {
   rank: [0, 30, 90, 90, 430, 90, 60, 60, 40, 60, 40, 350],
   undo: [0, 25],
   offer: [0, 15, 105, 30, 90, 30],
+  heartbeat: [400, 45, 175, 60, 720, 45, 175, 60],
+  slash: [60, 20, 110, 30],
 };
 
 // Builds made before sound was added don't contain the native module; stay silent there.
@@ -40,8 +43,8 @@ export function prepareSounds() {
   audio
     .setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' })
     .catch((error) => console.warn('Could not set the audio mode', error));
-  for (const kind of Object.keys(sounds) as FeedbackKind[]) {
-    players.set(kind, audio.createAudioPlayer(sounds[kind]));
+  for (const [kind, source] of Object.entries(sounds)) {
+    players.set(kind as FeedbackKind, audio.createAudioPlayer(source));
   }
 }
 

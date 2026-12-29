@@ -10,12 +10,15 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
+import { AvatarPortrait } from '@/components/avatar-portrait';
 import { EnergyBar } from '@/components/exp-bar';
 import { RankBadge } from '@/components/rank-badge';
 import { SystemPanel } from '@/components/system-panel';
 import { palette } from '@/constants/palette';
 import { useCountUp } from '@/hooks/use-count-up';
+import { getAvatar } from '@/lib/avatars';
 import { rankColor, ranks, type Hunter } from '@/lib/system';
+import { useHunterStore } from '@/store/hunter-store';
 
 const AURA = 156;
 const CREST = 104;
@@ -93,10 +96,22 @@ function ExpCounter({ hunter }: { hunter: Hunter }) {
 }
 
 export function HunterCard({ hunter, className }: { hunter: Hunter; className?: string }) {
+  const profile = useHunterStore((state) => state.profile);
   const nextRank = ranks.find((item) => item.fromLevel > hunter.level);
 
   return (
     <SystemPanel className={className} glow>
+      {profile ? (
+        <View className="mb-4 flex-row items-center border-b border-line pb-3">
+          <AvatarPortrait id={profile.avatar} size={56} />
+          <View className="ml-3.5 flex-1">
+            <Text className="font-display text-2xl uppercase text-ink" numberOfLines={1}>
+              {profile.name}
+            </Text>
+            <Text className="font-label text-sm text-muted">{getAvatar(profile.avatar).name}</Text>
+          </View>
+        </View>
+      ) : null}
       <View className="mb-3 flex-row items-center">
         <Crest hunter={hunter} />
         <View className="ml-5 flex-1">

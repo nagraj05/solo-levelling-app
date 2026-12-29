@@ -1,10 +1,14 @@
-import { Switch, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { ChevronRight } from 'lucide-react-native';
+import { Pressable, Switch, Text, View } from 'react-native';
 
+import { AvatarPortrait } from '@/components/avatar-portrait';
 import { Screen } from '@/components/screen';
 import { SystemPanel } from '@/components/system-panel';
 import { palette } from '@/constants/palette';
 import { giveFeedback } from '@/lib/feedback';
 import { clearGrades, QUEST_EXP, ranks } from '@/lib/system';
+import { useHunterStore } from '@/store/hunter-store';
 import { useSettingsStore } from '@/store/settings-store';
 
 const rules = [
@@ -16,9 +20,27 @@ const rules = [
 
 export default function SettingsScreen() {
   const { sound, vibration, setSound, setVibration } = useSettingsStore();
+  const profile = useHunterStore((state) => state.profile);
 
   return (
     <Screen eyebrow="System" title="Settings">
+      {profile ? (
+        <SystemPanel className="mb-4" label="Your hunter">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${profile.name}. Change name or avatar`}
+            onPress={() => router.push('/hunter')}
+            className="flex-row items-center active:opacity-60">
+            <AvatarPortrait id={profile.avatar} size={56} />
+            <View className="ml-3.5 flex-1">
+              <Text className="font-display text-xl text-ink">{profile.name}</Text>
+              <Text className="font-label text-base text-muted">Change name or avatar</Text>
+            </View>
+            <ChevronRight size={20} color={palette.system} />
+          </Pressable>
+        </SystemPanel>
+      ) : null}
+
       <SystemPanel className="mb-4" label="Sound and vibration" glow>
         <SettingSwitch
           label="Sound"

@@ -5,15 +5,17 @@ import { Rajdhani_700Bold } from '@expo-google-fonts/rajdhani/700Bold';
 import { useFonts } from 'expo-font';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { SideQuestHost } from '@/components/side-quest-host';
 import { SystemWindowHost } from '@/components/system-window';
+import { WelcomeBack } from '@/components/welcome-back';
 import { palette } from '@/constants/palette';
 import { migrateDatabase } from '@/db/database';
 import { prepareSounds } from '@/lib/feedback';
+import { useHunterStore } from '@/store/hunter-store';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -35,24 +37,57 @@ export default function RootLayout() {
 
   useEffect(() => prepareSounds(), []);
 
-  useEffect(() => {
-    if (ready) SplashScreen.hide();
-  }, [ready]);
-
   if (!ready) return null;
 
   return (
     <SQLiteProvider databaseName="solo-level.db" onInit={migrateDatabase}>
       <ThemeProvider value={appTheme}>
         <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.canvas } }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="create" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="challenge/[id]" />
-        </Stack>
-        <SideQuestHost />
-        <SystemWindowHost />
+        <AppShell />
       </ThemeProvider>
     </SQLiteProvider>
+  );
+}
+
+/** Shows the awakening until there is a hunter, then the rest of the app. */
+function AppShell() {
+  const db = useSQLiteContext();
+  const profile = useHunterStore((state) => state.profile);
+  const loadProfile = useHunterStore((state) => state.load);
+  const [greeting, setGreeting] = useState(false);
+  const [loadError, setLoadError] = useState<unknown>(null);
+  const endGreeting = useCallback(() => setGreeting(false), []);
+
+  useEffect(() => {
+    loadProfile(db)
+      .then((found) => setGreeting(Boolean(found)))
+      .catch(setLoadError)
+      .finally(() => SplashScreen.hide());
+  }, [db, loadProfile]);
+
+  // Let the error screen show it. Starting the awakening here could overwrite a real profile.
+  if (loadError) throw loadError;
+  if (profile === undefined) return null;
+
+  return (
+    <>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.canvas } }}>
+        <Stack.Protected guard={profile !== null}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen name="create" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="challenge/[id]" />
+          <Stack.Screen name="side-quests" />
+          <Stack.Screen name="hunter" />
+          <Stack.Screen name="explore" />
+        </Stack.Protected>
+        <Stack.Protected guard={profile === null}>
+          <Stack.Screen name="awakening" options={{ animation: 'fade' }} />
+        </Stack.Protected>
+      </Stack>
+      {profile && !greeting ? <SideQuestHost /> : null}
+      <SystemWindowHost />
+      {profile && greeting ? <WelcomeBack profile={profile} onDone={endGreeting} /> : null}
+    </>
   );
 }
