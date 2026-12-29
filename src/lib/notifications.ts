@@ -42,6 +42,12 @@ export async function askToNotify() {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
+/**
+ * Android drops an app's alarms when it is force-stopped, but Expo still lists them as scheduled.
+ * So the first sync after each launch sets every alarm again. Setting one twice just replaces it.
+ */
+let alarmsRestored = false;
+
 async function sync(reminders: Reminder[], completedToday: Set<string>) {
   const wanted = new Set(reminders.map((reminder) => reminder.id));
   const scheduled = new Set(
@@ -61,7 +67,7 @@ async function sync(reminders: Reminder[], completedToday: Set<string>) {
     }
   }
 
-  const missing = reminders.filter((reminder) => !scheduled.has(reminder.id));
+  const missing = reminders.filter((reminder) => !alarmsRestored || !scheduled.has(reminder.id));
   if (!missing.length) return;
   await prepareChannel();
   for (const reminder of missing) {
@@ -76,6 +82,7 @@ async function sync(reminders: Reminder[], completedToday: Set<string>) {
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.at, channelId: CHANNEL },
     });
   }
+  alarmsRestored = true;
 }
 
 let queue: Promise<void> = Promise.resolve();
