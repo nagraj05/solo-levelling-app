@@ -9,6 +9,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { SideQuestHost } from '@/components/side-quest-host';
 import { SystemWindowHost } from '@/components/system-window';
 import { palette } from '@/constants/palette';
 import { migrateDatabase } from '@/db/database';
@@ -49,6 +50,7 @@ export default function RootLayout() {
           <Stack.Screen name="create" options={{ presentation: 'modal' }} />
           <Stack.Screen name="challenge/[id]" />
         </Stack>
+        <SideQuestHost />
         <SystemWindowHost />
       </ThemeProvider>
     </SQLiteProvider>

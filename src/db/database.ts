@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 
 export async function migrateDatabase(db: SQLiteDatabase) {
   const result = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
@@ -46,6 +46,19 @@ export async function migrateDatabase(db: SQLiteDatabase) {
 
     CREATE INDEX IF NOT EXISTS daily_entries_challenge_date
       ON daily_entries(challenge_id, entry_date);
+  `);
+
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS side_quests (
+      id TEXT PRIMARY KEY NOT NULL,
+      quest_date TEXT NOT NULL UNIQUE,
+      quest_key TEXT NOT NULL,
+      title TEXT NOT NULL,
+      exp INTEGER NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('offered', 'accepted', 'declined', 'completed')),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
   `);
 
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);

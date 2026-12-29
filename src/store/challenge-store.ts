@@ -9,6 +9,7 @@ import {
   listEntries,
   toggleToday as toggleTodayEntry,
 } from '@/db/challenges';
+import { toDateKey } from '@/lib/date';
 import type { Challenge, CreateChallengeInput, DailyEntry } from '@/types/challenge';
 
 type ChallengeState = {
@@ -18,6 +19,8 @@ type ChallengeState = {
   selectedChallenge: Challenge | null;
   entries: DailyEntry[];
   loading: boolean;
+  /** The day that `todayCompleted` refers to. */
+  loadedFor: string | null;
   loadChallenges: (db: SQLiteDatabase) => Promise<void>;
   loadChallenge: (db: SQLiteDatabase, id: string) => Promise<void>;
   createChallenge: (db: SQLiteDatabase, input: CreateChallengeInput) => Promise<string>;
@@ -31,12 +34,14 @@ export const useChallengeStore = create<ChallengeState>((set, get) => ({
   selectedChallenge: null,
   entries: [],
   loading: false,
+  loadedFor: null,
 
   loadChallenges: async (db) => {
+    const loadedFor = toDateKey();
     set({ loading: true });
     try {
       const [challenges, completedDates] = await Promise.all([listChallenges(db), listCompletedDates(db)]);
-      set({ challenges, completedDates });
+      set({ challenges, completedDates, loadedFor });
     } finally {
       set({ loading: false });
     }

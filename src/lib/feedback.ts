@@ -4,13 +4,14 @@ import { Vibration } from 'react-native';
 
 import { useSettingsStore } from '@/store/settings-store';
 
-export type FeedbackKind = 'quest' | 'level' | 'rank' | 'undo';
+export type FeedbackKind = 'quest' | 'level' | 'rank' | 'undo' | 'offer';
 
 const sounds: Record<FeedbackKind, number> = {
   quest: require('@/assets/sounds/quest.wav'),
   level: require('@/assets/sounds/level.wav'),
   rank: require('@/assets/sounds/rank.wav'),
   undo: require('@/assets/sounds/undo.wav'),
+  offer: require('@/assets/sounds/quest.wav'),
 };
 
 /**
@@ -22,6 +23,7 @@ const vibrations: Record<FeedbackKind, number[]> = {
   level: [0, 20, 100, 45, 125, 40, 45, 40, 45, 40, 45, 160],
   rank: [0, 30, 90, 90, 430, 90, 60, 60, 40, 60, 40, 350],
   undo: [0, 25],
+  offer: [0, 15, 105, 30, 90, 30],
 };
 
 // Builds made before sound was added don't contain the native module; stay silent there.

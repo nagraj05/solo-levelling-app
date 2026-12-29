@@ -1,7 +1,8 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { ChevronRight } from 'lucide-react-native';
 import { useCallback } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { ExpBar } from '@/components/exp-bar';
 import { RankBadge } from '@/components/rank-badge';
@@ -13,6 +14,7 @@ import { useNow } from '@/hooks/use-now';
 import { addDays, formatShortDate, fromDateKey, toDateKey } from '@/lib/date';
 import { clearGradeFor, getDungeon, getHunter, getStreaks, rankColor, ranks } from '@/lib/system';
 import { useChallengeStore } from '@/store/challenge-store';
+import { sideQuestExp, useSideQuestStore } from '@/store/side-quest-store';
 
 const WEEKS = 5;
 
@@ -20,6 +22,7 @@ export default function StatusScreen() {
   const db = useSQLiteContext();
   const challenges = useChallengeStore((state) => state.challenges);
   const completedDates = useChallengeStore((state) => state.completedDates);
+  const sideQuests = useSideQuestStore((state) => state.completed);
   const loadChallenges = useChallengeStore((state) => state.loadChallenges);
   const today = toDateKey(useNow());
 
@@ -29,7 +32,7 @@ export default function StatusScreen() {
     }, [db, loadChallenges, today]),
   );
 
-  const hunter = getHunter(challenges, today);
+  const hunter = getHunter(challenges, today, sideQuestExp(sideQuests));
   const streak = getStreaks(completedDates, today);
   const cleared = challenges.filter(
     (challenge) => getDungeon(challenge, today).phase === 'ended' && clearGradeFor(challenge.completedDays),
@@ -54,7 +57,17 @@ export default function StatusScreen() {
         <Record label="Quests completed" value={`${completedDates.length}`} />
         <Record label="Current streak" value={`${streak.current} ${streak.current === 1 ? 'day' : 'days'}`} />
         <Record label="Best streak" value={`${streak.best} ${streak.best === 1 ? 'day' : 'days'}`} />
-        <Record label="Dungeons cleared" value={`${cleared}`} last />
+        <Record label="Dungeons cleared" value={`${cleared}`} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Side quests cleared, ${sideQuests.length}`}
+          accessibilityHint="Opens the list"
+          onPress={() => router.push('/side-quests')}
+          className="flex-row items-center py-2.5 active:opacity-60">
+          <Text className="flex-1 font-label text-lg text-muted">Side quests cleared</Text>
+          <Text className="font-display text-2xl text-system">{sideQuests.length}</Text>
+          <ChevronRight size={20} color={palette.system} />
+        </Pressable>
       </SystemPanel>
 
       <ActivityPanel dates={completedDates} today={today} />
@@ -62,9 +75,9 @@ export default function StatusScreen() {
   );
 }
 
-function Record({ label, value, last = false }: { label: string; value: string; last?: boolean }) {
+function Record({ label, value }: { label: string; value: string }) {
   return (
-    <View accessible className={`flex-row items-center justify-between py-2.5 ${last ? '' : 'border-b border-line'}`}>
+    <View accessible className="flex-row items-center justify-between border-b border-line py-2.5">
       <Text className="font-label text-lg text-muted">{label}</Text>
       <Text className="font-display text-2xl text-system">{value}</Text>
     </View>

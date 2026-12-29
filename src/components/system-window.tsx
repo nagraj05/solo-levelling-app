@@ -8,9 +8,11 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { CountdownBar } from '@/components/countdown-bar';
+import { PrimaryButton } from '@/components/primary-button';
 import { palette } from '@/constants/palette';
 import { giveFeedback } from '@/lib/feedback';
-import { useSystemStore, type SystemMessage } from '@/store/system-store';
+import { useSystemStore, type SystemAction, type SystemMessage } from '@/store/system-store';
 
 const LINE_MS = 120;
 const OPEN_MS = 170;
@@ -37,6 +39,7 @@ function SystemWindow({ message, onClosed }: { message: SystemMessage; onClosed:
   const content = useSharedValue(0);
   const reward = useSharedValue(0);
 
+  const hasActions = Boolean(message.actions?.length);
   const closing = useRef(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onClosedRef = useRef(onClosed);
@@ -70,6 +73,7 @@ function SystemWindow({ message, onClosed }: { message: SystemMessage; onClosed:
   }, [backdrop, content, height, reward, width]);
 
   useEffect(() => {
+    if (hasActions) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -81,9 +85,29 @@ function SystemWindow({ message, onClosed }: { message: SystemMessage; onClosed:
     return () => {
       active = false;
       clearTimeout(timer);
-      if (closeTimer.current) clearTimeout(closeTimer.current);
     };
-  }, [close]);
+  }, [close, hasActions]);
+
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
+  function choose(action: SystemAction) {
+    // Only the first tap counts.
+    if (closing.current) return;
+    action.onPress();
+    close();
+  }
+
+  function expire() {
+    if (closing.current) return;
+    giveFeedback('undo');
+    message.countdown?.onExpire();
+    close();
+  }
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdrop.get() }));
   const frameStyle = useAnimatedStyle(() => ({
@@ -94,38 +118,63 @@ function SystemWindow({ message, onClosed }: { message: SystemMessage; onClosed:
     transform: [{ scale: 0.6 + reward.get() * 0.4 }],
   }));
 
-  return (
-    <Modal transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
-      <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]} />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={[message.title, message.body, message.reward].filter(Boolean).join('. ')}
-        accessibilityHint="Closes this message"
-        onPress={close}
-        style={styles.tapArea}>
-        <Animated.View style={[styles.frame, frameStyle]}>
-          <View className="border border-system/40 px-6 py-7">
-            <Animated.View style={contentStyle}>
-              <View className="mb-5 self-center border border-system px-4 py-1.5">
-                <Text className="text-xs font-display uppercase tracking-[4px] text-system">System</Text>
-              </View>
-              <Text className="text-center font-display text-3xl uppercase tracking-wide text-ink">
-                {message.title}
-              </Text>
-              <Text className="mt-2 text-center text-base leading-6 text-muted">{message.body}</Text>
-              {message.reward ? (
-                <Animated.View style={rewardStyle}>
-                  <Text className="mt-5 text-center font-display text-5xl text-system">{message.reward}</Text>
-                </Animated.View>
-              ) : null}
-            </Animated.View>
+  const frame = (
+    <Animated.View style={[styles.frame, frameStyle]}>
+      <View className="border border-system/40 px-6 py-7">
+        <Animated.View style={contentStyle}>
+          <View className="mb-5 self-center border border-system px-4 py-1.5">
+            <Text className="text-xs font-display uppercase tracking-[4px] text-system">
+              {message.tag ?? 'System'}
+            </Text>
           </View>
-          <View className="absolute -left-0.5 -top-0.5 h-5 w-5 border-l-4 border-t-4 border-system" />
-          <View className="absolute -right-0.5 -top-0.5 h-5 w-5 border-r-4 border-t-4 border-system" />
-          <View className="absolute -bottom-0.5 -left-0.5 h-5 w-5 border-b-4 border-l-4 border-system" />
-          <View className="absolute -bottom-0.5 -right-0.5 h-5 w-5 border-b-4 border-r-4 border-system" />
+          <Text className="text-center font-display text-3xl uppercase tracking-wide text-ink">
+            {message.title}
+          </Text>
+          <Text className="mt-2 text-center text-base leading-6 text-muted">{message.body}</Text>
+          {message.reward ? (
+            <Animated.View style={rewardStyle}>
+              <Text className="mt-5 text-center font-display text-5xl text-system">{message.reward}</Text>
+            </Animated.View>
+          ) : null}
+          {message.countdown ? <CountdownBar ms={message.countdown.ms} onExpire={expire} /> : null}
+          {message.actions ? (
+            <View className={`flex-row gap-3 ${message.countdown ? 'mt-4' : 'mt-6'}`}>
+              {message.actions.map((action) => (
+                <View key={action.label} className="flex-1">
+                  <PrimaryButton label={action.label} variant={action.variant} onPress={() => choose(action)} />
+                </View>
+              ))}
+            </View>
+          ) : null}
         </Animated.View>
-      </Pressable>
+      </View>
+      <View className="absolute -left-0.5 -top-0.5 h-5 w-5 border-l-4 border-t-4 border-system" />
+      <View className="absolute -right-0.5 -top-0.5 h-5 w-5 border-r-4 border-t-4 border-system" />
+      <View className="absolute -bottom-0.5 -left-0.5 h-5 w-5 border-b-4 border-l-4 border-system" />
+      <View className="absolute -bottom-0.5 -right-0.5 h-5 w-5 border-b-4 border-r-4 border-system" />
+    </Animated.View>
+  );
+
+  return (
+    <Modal
+      transparent
+      animationType="none"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={hasActions ? () => {} : close}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]} />
+      {hasActions ? (
+        <View style={styles.tapArea}>{frame}</View>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={[message.title, message.body, message.reward].filter(Boolean).join('. ')}
+          accessibilityHint="Closes this message"
+          onPress={close}
+          style={styles.tapArea}>
+          {frame}
+        </Pressable>
+      )}
     </Modal>
   );
 }

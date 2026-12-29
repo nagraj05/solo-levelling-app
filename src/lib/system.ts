@@ -1,7 +1,7 @@
 import { addDays, differenceInCalendarDays } from '@/lib/date';
 import type { Challenge } from '@/types/challenge';
 
-/** The rules of the System. Everything here is calculated from completed days, so undo stays correct. */
+/** The rules of the System. Everything here is calculated from completed quests, so undo stays correct. */
 
 export const DUNGEON_DAYS = 21;
 export const QUEST_EXP = 20;
@@ -62,12 +62,12 @@ export type Hunter = {
   nextLevelExp: number;
 };
 
-export function getHunter(challenges: Challenge[], today: string): Hunter {
+export function getHunter(challenges: Challenge[], today: string, sideQuestExp: number): Hunter {
   const totalExp = challenges.reduce((sum, challenge) => {
     const cleared =
       getDungeon(challenge, today).phase === 'ended' ? (clearGradeFor(challenge.completedDays)?.exp ?? 0) : 0;
     return sum + challenge.completedDays * QUEST_EXP + cleared;
-  }, 0);
+  }, sideQuestExp);
 
   let level = 1;
   let levelExp = totalExp;

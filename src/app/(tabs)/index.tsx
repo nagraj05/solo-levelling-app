@@ -9,13 +9,15 @@ import { GateArt } from '@/components/gate-art';
 import { HunterCard } from '@/components/hunter-card';
 import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
+import { SideQuestCard } from '@/components/side-quest-card';
 import { SystemPanel } from '@/components/system-panel';
 import { palette } from '@/constants/palette';
 import { useNow } from '@/hooks/use-now';
-import { useToggleQuest } from '@/hooks/use-toggle-quest';
+import { useToggleQuest, useToggleSideQuest } from '@/hooks/use-toggle-quest';
 import { toDateKey } from '@/lib/date';
 import { getDungeon, getHunter } from '@/lib/system';
 import { useChallengeStore } from '@/store/challenge-store';
+import { sideQuestExp, useSideQuestStore } from '@/store/side-quest-store';
 
 function timeLeft(now: Date) {
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -29,6 +31,9 @@ export default function QuestsScreen() {
   const loading = useChallengeStore((state) => state.loading);
   const loadChallenges = useChallengeStore((state) => state.loadChallenges);
   const toggleQuest = useToggleQuest();
+  const toggleSideQuest = useToggleSideQuest();
+  const sideQuest = useSideQuestStore((state) => state.quest);
+  const clearedSideQuests = useSideQuestStore((state) => state.completed);
   const now = useNow();
   const today = toDateKey(now);
 
@@ -39,7 +44,9 @@ export default function QuestsScreen() {
     }, [db, loadChallenges, today]),
   );
 
-  const hunter = getHunter(challenges, today);
+  const hunter = getHunter(challenges, today, sideQuestExp(clearedSideQuests));
+  const showSideQuest =
+    sideQuest?.questDate === today && (sideQuest.status === 'accepted' || sideQuest.status === 'completed');
   const dungeons = challenges.map((challenge) => ({ challenge, dungeon: getDungeon(challenge, today) }));
   const quests = dungeons.filter((item) => item.dungeon.phase === 'active');
   const upcoming = dungeons.filter((item) => item.dungeon.phase === 'upcoming');
@@ -92,6 +99,8 @@ export default function QuestsScreen() {
           </View>
         </SystemPanel>
       )}
+
+      {showSideQuest ? <SideQuestCard quest={sideQuest} onToggle={() => void toggleSideQuest(sideQuest)} /> : null}
 
       {upcoming.length ? (
         <View className="mb-3">

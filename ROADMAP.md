@@ -49,6 +49,7 @@ Status: draft, 29 December 2026. Items marked **(proposed)** are suggestions sti
 | Event | EXP |
 |---|---|
 | Complete a quest | 20 |
+| Complete a side quest | 10 or 15 |
 | Complete every quest scheduled that day | +10 (not built yet) |
 | Clear a dungeon | 60 to 300, by clear grade |
 
@@ -102,6 +103,15 @@ After a clear you can extract the shadow, then retire the habit or enter the dun
 - Limit: one saved streak per dungeon every 7 days.
 - Penalty tasks must be safe and doable. The app never suggests extreme exercise, skipping meals or losing sleep.
 - **Rest mode** pauses all dungeons for illness or travel, with no penalty.
+
+### Side quests (built)
+
+- Once every daily quest is done, the System offers one side quest. One offer a day.
+- Accepting puts it on the Quests screen until midnight. Declining is final for that day.
+- The offer has a 10-second countdown bar. Letting it run out counts as declining.
+- Easy to medium tasks only: no equipment, a few minutes. 40 built in, with no repeats within 20 offers.
+- They give EXP but never affect streaks, and missing one costs nothing.
+- History lives on Status, not in a tab of its own.
 
 ### Shadow army
 
@@ -207,6 +217,7 @@ This is a personal app, so it uses the Solo Leveling name and theme. If it is ev
 |---|---|
 | `hunter` table: name, equipped title, created date | Profile |
 | `exp_events` table: type, amount, source, date, unique per source | Level is calculated from this log, so undo stays correct and nothing is counted twice |
+| `side_quests` table: date, task, EXP, status (done) | One offer per day, and its history |
 | `shadows` table: challenge, name, grade, date | Army |
 | `titles` table: title, date earned | Achievements |
 | `penalties` table: challenge, missed date, status | Penalty quests |
@@ -253,6 +264,7 @@ Existing challenges must survive every upgrade. When EXP first ships, past compl
 - [x] Hunter header on Home, and the Status screen
 - [x] Level-up and rank-up windows
 - [x] Sound and vibration for quest, level-up, rank-up and undo
+- [x] Side quests, with history on Status
 - [ ] Awakening onboarding
 
 **Done when:** completing a quest visibly moves your level, and undoing it moves it back.

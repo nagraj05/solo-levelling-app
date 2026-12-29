@@ -11,6 +11,7 @@ const rules = [
   `Each completed quest grants ${QUEST_EXP} EXP. Undoing it takes the EXP back.`,
   'A day ends at midnight. A missed day cannot be completed later.',
   `Complete at least ${clearGrades[clearGrades.length - 1].minDays} of 21 days to clear a dungeon and earn its shadow.`,
+  'Finish every daily quest and the System offers a side quest. It is gone at midnight.',
 ];
 
 export default function SettingsScreen() {
