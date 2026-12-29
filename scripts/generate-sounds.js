@@ -1,0 +1,124 @@
+/**
+ * Synthesizes the System sound effects into assets/sounds. Run: node scripts/generate-sounds.js
+ * Timing follows src/components/system-window.tsx: line at 0 ms, open at 120 ms, reward at 290 ms.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const RATE = 44100;
+const TAU = Math.PI * 2;
+const OPEN = 0.12;
+const REWARD = 0.29;
+
+// Fixed seed, so every run produces identical files.
+let seed = 7;
+const noise = () => {
+  seed = (seed * 16807) % 2147483647;
+  return (seed / 2147483647) * 2 - 1;
+};
+
+function track(seconds) {
+  const data = new Float64Array(Math.round(seconds * RATE));
+  const add = (start, length, sample) => {
+    const from = Math.round(start * RATE);
+    const count = Math.min(Math.round(length * RATE), data.length - from);
+    for (let i = 0; i < count; i++) data[from + i] += sample(i / RATE, i / count);
+  };
+
+  return {
+    data,
+    /** Glassy bell. */
+    bell(start, freq, gain, length = 0.9) {
+      add(start, length, (t, p) => {
+        const attack = Math.min(1, t / 0.004);
+        const shimmer = Math.sin(TAU * freq * 2.76 * t) * 1.4 * Math.exp(-t * 14);
+        const body = Math.sin(TAU * freq * t + shimmer) + 0.35 * Math.sin(TAU * freq * 2.003 * t);
+        return gain * attack * Math.exp(-t * 5.5) * (1 - p) * body;
+      });
+    },
+    /** Rush of air that rises in brightness. */
+    whoosh(start, length, gain) {
+      let low = 0;
+      add(start, length, (t, p) => {
+        const cutoff = 0.04 + 0.4 * p;
+        low += cutoff * (noise() - low);
+        return gain * Math.sin(Math.PI * p) ** 2 * low;
+      });
+    },
+    /** Deep hit that drops in pitch. */
+    boom(start, gain, length = 0.8) {
+      let phase = 0;
+      add(start, length, (t, p) => {
+        phase += (TAU * (48 + 90 * Math.exp(-t * 18))) / RATE;
+        return gain * Math.min(1, t / 0.003) * Math.exp(-t * 6) * (1 - p) * Math.tanh(1.8 * Math.sin(phase));
+      });
+    },
+    /** Slow, wide synth chord. */
+    pad(start, length, freqs, gain) {
+      add(start, length, (t, p) => {
+        const envelope = Math.min(1, p / 0.25) * Math.min(1, (1 - p) / 0.5);
+        let sum = 0;
+        for (const f of freqs) {
+          for (const detune of [0.997, 1.003]) {
+            const a = TAU * f * detune * t;
+            sum += Math.sin(a) + 0.4 * Math.sin(2 * a) + 0.18 * Math.sin(3 * a);
+          }
+        }
+        return (gain * envelope * sum) / freqs.length;
+      });
+    },
+  };
+}
+
+function save(name, { data }, peak) {
+  const max = data.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  const fade = Math.round(0.02 * RATE);
+  const wav = Buffer.alloc(44 + data.length * 2);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + data.length * 2, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(RATE, 24);
+  wav.writeUInt32LE(RATE * 2, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(data.length * 2, 40);
+  data.forEach((value, i) => {
+    const tail = Math.min(1, (data.length - 1 - i) / fade);
+    wav.writeInt16LE(Math.round((value / max) * peak * tail * 32767), 44 + i * 2);
+  });
+  fs.writeFileSync(path.join(__dirname, '..', 'assets', 'sounds', `${name}.wav`), wav);
+}
+
+const note = { E3: 164.81, B3: 246.94, E4: 329.63, B4: 493.88, E5: 659.26, Gs5: 830.61, B5: 987.77, E6: 1318.51, Gs6: 1661.22, B6: 1975.53 };
+
+const quest = track(1.1);
+quest.whoosh(0, 0.2, 1.2);
+quest.bell(OPEN, note.E5, 0.4, 0.7);
+quest.bell(REWARD, note.B5, 0.5, 0.8);
+quest.bell(REWARD + 0.07, note.E6, 0.42, 0.7);
+save('quest', quest, 0.7);
+
+const level = track(2);
+level.whoosh(0, 0.3, 1.4);
+level.boom(OPEN, 0.7);
+[note.E5, note.Gs5, note.B5, note.E6].forEach((freq, i) => level.bell(REWARD + i * 0.085, freq, 0.42, 1.1));
+level.pad(REWARD, 1.6, [note.E4, note.B4, note.Gs5], 0.16);
+level.bell(REWARD + 0.42, note.Gs6, 0.3, 1);
+save('level', level, 0.8);
+
+const rank = track(2.8);
+rank.whoosh(0, 0.35, 1.6);
+rank.boom(OPEN, 1);
+rank.boom(REWARD + 0.35, 1.1, 1.2);
+rank.pad(OPEN, 2.5, [note.E3, note.B3, note.E4], 0.24);
+[note.E5, note.B5, note.E6, note.Gs6, note.B6].forEach((freq, i) => rank.bell(REWARD + 0.35 + i * 0.09, freq, 0.36, 1.4));
+save('rank', rank, 0.85);
+
+const undo = track(0.35);
+undo.bell(0, note.B4, 0.4, 0.2);
+undo.bell(0.08, note.E4, 0.4, 0.26);
+save('undo', undo, 0.4);

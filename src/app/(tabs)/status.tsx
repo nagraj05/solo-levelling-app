@@ -1,0 +1,121 @@
+import { useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback } from 'react';
+import { Text, View } from 'react-native';
+
+import { ExpBar } from '@/components/exp-bar';
+import { RankBadge } from '@/components/rank-badge';
+import { Screen } from '@/components/screen';
+import { SystemPanel } from '@/components/system-panel';
+import { WeekGrid } from '@/components/week-grid';
+import { palette } from '@/constants/palette';
+import { useNow } from '@/hooks/use-now';
+import { addDays, formatShortDate, fromDateKey, toDateKey } from '@/lib/date';
+import { clearGradeFor, getDungeon, getHunter, getStreaks, rankColor, ranks } from '@/lib/system';
+import { useChallengeStore } from '@/store/challenge-store';
+
+const WEEKS = 5;
+
+export default function StatusScreen() {
+  const db = useSQLiteContext();
+  const challenges = useChallengeStore((state) => state.challenges);
+  const completedDates = useChallengeStore((state) => state.completedDates);
+  const loadChallenges = useChallengeStore((state) => state.loadChallenges);
+  const today = toDateKey(useNow());
+
+  useFocusEffect(
+    useCallback(() => {
+      if (today) void loadChallenges(db);
+    }, [db, loadChallenges, today]),
+  );
+
+  const hunter = getHunter(challenges, today);
+  const streak = getStreaks(completedDates, today);
+  const cleared = challenges.filter(
+    (challenge) => getDungeon(challenge, today).phase === 'ended' && clearGradeFor(challenge.completedDays),
+  ).length;
+  const nextRank = ranks.find((item) => item.fromLevel > hunter.level);
+
+  return (
+    <Screen eyebrow="Hunter" title="Status">
+      <SystemPanel className="mb-4" glow>
+        <View className="mb-5 items-center">
+          <RankBadge letter={hunter.rank} color={rankColor(hunter.rank)} size={124} />
+          <Text className="mt-2 font-display text-5xl text-ink">LEVEL {hunter.level}</Text>
+          <Text className="font-label text-base text-muted">
+            {nextRank ? `${nextRank.rank}-rank unlocks at level ${nextRank.fromLevel}` : 'Highest rank reached'}
+          </Text>
+        </View>
+        <ExpBar current={hunter.levelExp} total={hunter.nextLevelExp} />
+      </SystemPanel>
+
+      <SystemPanel className="mb-4" label="Records">
+        <Record label="Total EXP" value={hunter.totalExp.toLocaleString()} />
+        <Record label="Quests completed" value={`${completedDates.length}`} />
+        <Record label="Current streak" value={`${streak.current} ${streak.current === 1 ? 'day' : 'days'}`} />
+        <Record label="Best streak" value={`${streak.best} ${streak.best === 1 ? 'day' : 'days'}`} />
+        <Record label="Dungeons cleared" value={`${cleared}`} last />
+      </SystemPanel>
+
+      <ActivityPanel dates={completedDates} today={today} />
+    </Screen>
+  );
+}
+
+function Record({ label, value, last = false }: { label: string; value: string; last?: boolean }) {
+  return (
+    <View accessible className={`flex-row items-center justify-between py-2.5 ${last ? '' : 'border-b border-line'}`}>
+      <Text className="font-label text-lg text-muted">{label}</Text>
+      <Text className="font-display text-2xl text-system">{value}</Text>
+    </View>
+  );
+}
+
+function ActivityPanel({ dates, today }: { dates: string[]; today: string }) {
+  const counts = new Map<string, number>();
+  for (const date of dates) counts.set(date, (counts.get(date) ?? 0) + 1);
+
+  // Whole weeks, Monday first, ending with the current week.
+  const weekday = (fromDateKey(today).getDay() + 6) % 7;
+  const start = addDays(today, -weekday - (WEEKS - 1) * 7);
+
+  return (
+    <SystemPanel tone="quiet" label="Last 5 weeks">
+      <View className="mb-1 flex-row gap-1.5">
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
+          <Text key={index} className="flex-1 text-center font-label text-sm text-muted">
+            {day}
+          </Text>
+        ))}
+      </View>
+      <WeekGrid
+        count={WEEKS * 7}
+        renderCell={(index) => {
+          const date = addDays(start, index);
+          const count = counts.get(date) ?? 0;
+          const strength = ['12', '66', 'AA', 'FF'][Math.min(3, count)];
+          return (
+            <View
+              accessible={date <= today}
+              accessibilityLabel={`${formatShortDate(date)}, ${count} completed`}
+              style={{ opacity: date > today ? 0.25 : 1 }}>
+              <View
+                className="h-9 items-center justify-center border"
+                style={{
+                  borderColor: date === today ? palette.system : palette.line,
+                  backgroundColor: `${palette.system}${strength}`,
+                }}>
+                <Text
+                  maxFontSizeMultiplier={1.2}
+                  className="font-label text-sm"
+                  style={{ color: count > 1 ? palette.canvas : palette.ink }}>
+                  {fromDateKey(date).getDate()}
+                </Text>
+              </View>
+            </View>
+          );
+        }}
+      />
+    </SystemPanel>
+  );
+}
