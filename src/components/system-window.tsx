@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { CountdownBar } from '@/components/countdown-bar';
+import { LevelUpPage } from '@/components/level-up-page';
 import { PrimaryButton } from '@/components/primary-button';
 import { palette } from '@/constants/palette';
 import { giveFeedback } from '@/lib/feedback';
@@ -29,6 +30,9 @@ export function SystemWindowHost() {
   const dismiss = useSystemStore((state) => state.dismiss);
 
   if (!message) return null;
+  if (message.levelUp) {
+    return <LevelUpPage key={message.id} levelUp={message.levelUp} onClosed={() => dismiss(message.id)} />;
+  }
   return <SystemWindow key={message.id} message={message} onClosed={() => dismiss(message.id)} />;
 }
 

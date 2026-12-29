@@ -54,10 +54,14 @@ function useToggle() {
       if (flashFirst) await new Promise((resolve) => setTimeout(resolve, FLASH_MS));
 
       const after = currentHunter();
-      if (after.rank !== before.rank) {
-        announce({ title: 'Rank up', body: `You are now a ${after.rank}-rank hunter.`, reward, feedback: 'rank' });
-      } else if (after.level > before.level) {
-        announce({ title: 'Level up', body: `You have reached level ${after.level}.`, reward, feedback: 'level' });
+      if (after.level > before.level) {
+        announce({
+          title: 'Level up',
+          body: `You have reached level ${after.level}.`,
+          reward,
+          feedback: 'level',
+          levelUp: { before, after, reward },
+        });
       } else {
         announce({ title, body: name, reward, feedback: 'quest' });
       }

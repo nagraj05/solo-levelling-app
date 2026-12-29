@@ -3,9 +3,11 @@ import { ChevronRight } from 'lucide-react-native';
 import { Alert, Linking, Pressable, Switch, Text, View } from 'react-native';
 
 import { AvatarPortrait } from '@/components/avatar-portrait';
+import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { SystemPanel } from '@/components/system-panel';
 import { palette } from '@/constants/palette';
+import { useBackup } from '@/hooks/use-backup';
 import { giveFeedback } from '@/lib/feedback';
 import { SAVE_EVERY_DAYS } from '@/lib/penalties';
 import { clearGrades, QUEST_EXP, ranks } from '@/lib/system';
@@ -26,6 +28,8 @@ export default function SettingsScreen() {
   const allowed = useReminderStore((state) => state.allowed);
   const ask = useReminderStore((state) => state.ask);
   const profile = useHunterStore((state) => state.profile);
+
+  const backup = useBackup();
 
   async function onRemindersChange(enabled: boolean) {
     setReminders(enabled);
@@ -95,6 +99,27 @@ export default function SettingsScreen() {
         />
       </SystemPanel>
 
+      <SystemPanel className="mb-4" label="Backup">
+        <Text className="mb-4 font-label text-base leading-6 text-muted">
+          Your progress is only on this phone. Save it to a file, in Documents for example, and restore it on any phone.
+        </Text>
+        <View className="gap-3">
+          <PrimaryButton
+            label="Save a backup"
+            loading={backup.busy === 'save'}
+            disabled={backup.busy === 'restore'}
+            onPress={() => void backup.save()}
+          />
+          <PrimaryButton
+            label="Restore a backup"
+            variant="secondary"
+            loading={backup.busy === 'restore'}
+            disabled={backup.busy === 'save'}
+            onPress={() => void backup.restore()}
+          />
+        </View>
+      </SystemPanel>
+
       <SystemPanel className="mb-4" label="Rules of the System">
         {rules.map((rule, index) => (
           <View key={rule} className="flex-row py-2">
@@ -119,7 +144,7 @@ export default function SettingsScreen() {
 
       <SystemPanel tone="quiet" label="Still sealed">
         <Text className="font-label text-lg leading-7 text-muted">
-          Rest mode and backup are not available yet.
+          Rest mode is not available yet.
         </Text>
       </SystemPanel>
     </Screen>

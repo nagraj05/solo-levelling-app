@@ -151,7 +151,7 @@ Tabs: **Quests, Status, Army, Settings**.
 Full-screen or pop-up moments, always skippable with a tap:
 
 - Quest complete, with EXP gained
-- Level up
+- Level up and rank up: full-screen page where the old number shatters into the new one (built)
 - Rank up
 - Dungeon cleared, then shadow extraction
 - Penalty quest issued
@@ -253,7 +253,7 @@ Existing challenges must survive every upgrade. When EXP first ships, past compl
 - [x] Working daily reminders, cancelled once the quest is done
 - [ ] Edit and delete a challenge
 - [ ] Basic Settings screen
-- [ ] Export and import data
+- [x] Export and import data (backup file, from Settings or the opening)
 
 **Done when:** you can use it every day for a week without needing another app.
 

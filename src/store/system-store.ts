@@ -1,8 +1,11 @@
 import { create } from 'zustand';
 
 import type { FeedbackKind } from '@/lib/feedback';
+import type { Hunter } from '@/lib/system';
 
 export type SystemAction = { label: string; variant: 'primary' | 'secondary'; onPress: () => void };
+
+export type LevelUp = { before: Hunter; after: Hunter; reward: string };
 
 export type SystemMessage = {
   /** Small label above the title. Defaults to "System". */
@@ -17,6 +20,8 @@ export type SystemMessage = {
   feedback: FeedbackKind;
   /** With actions, the window stays open until one is chosen or `countdown` runs out. */
   actions?: SystemAction[];
+  /** Shows the full-screen level-up page instead of a window. It plays its own sounds. */
+  levelUp?: LevelUp;
   countdown?: { ms: number; onExpire: () => void };
 };
 

@@ -10,6 +10,7 @@ import { Particles } from '@/components/particles';
 import { PrimaryButton } from '@/components/primary-button';
 import { SystemPanel } from '@/components/system-panel';
 import { WindowIn } from '@/components/window-in';
+import { useBackup } from '@/hooks/use-backup';
 import { avatars } from '@/lib/avatars';
 import { giveFeedback } from '@/lib/feedback';
 import { useHunterStore } from '@/store/hunter-store';
@@ -28,6 +29,7 @@ export default function AwakeningScreen() {
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState(avatars[0].id);
   const [saving, setSaving] = useState(false);
+  const backup = useBackup();
   const [asking, setAsking] = useState(false);
   const { allowed, refresh, ask, markAsked } = useReminderStore();
 
@@ -87,7 +89,13 @@ export default function AwakeningScreen() {
       <SafeAreaView style={{ flex: 1 }}>
         {scene === 'heartbeat' ? <HeartbeatScene onDone={showCall} /> : null}
 
-        {scene === 'call' ? <CallScene onAccept={() => setScene('name')} /> : null}
+        {scene === 'call' ? (
+          <CallScene
+            onAccept={() => setScene('name')}
+            onRestore={() => void backup.restore()}
+            restoring={backup.busy === 'restore'}
+          />
+        ) : null}
 
         {scene === 'name' ? (
           <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 28 }}>

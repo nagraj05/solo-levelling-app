@@ -79,7 +79,15 @@ export function HeartbeatScene({ onDone }: { onDone: () => void }) {
 
 const CALL = 'You have met all the requirements to become a hunter.';
 
-export function CallScene({ onAccept }: { onAccept: () => void }) {
+export function CallScene({
+  onAccept,
+  onRestore,
+  restoring,
+}: {
+  onAccept: () => void;
+  onRestore: () => void;
+  restoring: boolean;
+}) {
   const { typed, rest, done, finish } = useTypewriter(CALL, 500);
 
   useEffect(() => giveFeedback('offer'), []);
@@ -94,11 +102,14 @@ export function CallScene({ onAccept }: { onAccept: () => void }) {
               {typed}
               <Text style={{ color: 'transparent' }}>{rest}</Text>
             </Text>
-            <View className="mt-7" style={{ minHeight: 104 }}>
+            <View className="mt-7" style={{ minHeight: 172 }}>
               {done ? (
                 <Animated.View entering={FadeIn.duration(300)}>
                   <Text className="mb-4 text-center font-label text-lg text-system">Will you accept?</Text>
-                  <PrimaryButton label="Accept" onPress={onAccept} />
+                  <View className="gap-3">
+                    <PrimaryButton label="Accept" disabled={restoring} onPress={onAccept} />
+                    <PrimaryButton label="I have a backup" variant="secondary" loading={restoring} onPress={onRestore} />
+                  </View>
                 </Animated.View>
               ) : null}
             </View>
