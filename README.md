@@ -127,7 +127,7 @@ cd solo-levelling-app
 bun install --frozen-lockfile
 
 # 3. Build the development app on Expo, then install it on your phone
-bunx eas-cli build --platform android --profile development
+npx eas-cli@latest build --platform android --profile development
 
 # 4. Let the phone reach the dev server over USB
 adb reverse tcp:8081 tcp:8081
@@ -190,12 +190,22 @@ solo-levelling-app/
 
 ## ✦ Deployment
 
+Push a version tag to publish a release:
+
 ```bash
-# Standalone APK that runs without a dev server
-bunx eas-cli build --platform android --profile preview
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
-Download the APK from the build page and attach it to a [GitHub release](https://github.com/nagraj05/solo-levelling-app/releases/new).
+[`release.yml`](.github/workflows/release.yml) then builds the APK on Expo, sets the app version from the tag, and publishes a [GitHub release](https://github.com/nagraj05/solo-levelling-app/releases) with the APK attached.
+
+It needs one repository secret, `EXPO_TOKEN`: an [Expo access token](https://expo.dev/settings/access-tokens).
+
+To build an APK without releasing it:
+
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
 
 ---
 
