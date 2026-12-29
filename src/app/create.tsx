@@ -18,6 +18,8 @@ import { palette } from '@/constants/palette';
 import { formatLongDate, toDateKey } from '@/lib/date';
 import { formatTime } from '@/lib/time';
 import { useChallengeStore } from '@/store/challenge-store';
+import { useReminderStore } from '@/store/reminder-store';
+import { useSettingsStore } from '@/store/settings-store';
 
 const colors = ['#7C5CFC', '#35C5F0', '#37D67A', '#FFB84D', '#FF6262', '#EC6AD0'];
 
@@ -109,6 +111,12 @@ export default function CreateChallengeScreen() {
       targetUnit: values.targetType === 'binary' ? 'completion' : values.targetUnit.trim(),
     });
     router.replace(`/challenge/${id}`);
+    if (useSettingsStore.getState().reminders) {
+      useReminderStore
+        .getState()
+        .ask()
+        .catch((error) => console.warn('Could not ask to send reminders', error));
+    }
   });
 
   return (

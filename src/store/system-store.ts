@@ -7,6 +7,8 @@ export type SystemAction = { label: string; variant: 'primary' | 'secondary'; on
 export type SystemMessage = {
   /** Small label above the title. Defaults to "System". */
   tag?: string;
+  /** Red window for bad news. */
+  tone?: 'danger';
   title: string;
   body: string;
   /** Large highlighted line, e.g. "+20 EXP". */

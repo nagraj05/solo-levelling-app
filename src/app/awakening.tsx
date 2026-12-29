@@ -4,7 +4,7 @@ import { Alert, BackHandler, Keyboard, KeyboardAvoidingView, ScrollView, Text, V
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AvatarPicker } from '@/components/avatar-picker';
-import { AwakenedScene, CallScene, HeartbeatScene } from '@/components/awakening-scenes';
+import { AlertsScene, AwakenedScene, CallScene, HeartbeatScene } from '@/components/awakening-scenes';
 import { NameField } from '@/components/name-field';
 import { Particles } from '@/components/particles';
 import { PrimaryButton } from '@/components/primary-button';
@@ -13,11 +13,12 @@ import { WindowIn } from '@/components/window-in';
 import { avatars } from '@/lib/avatars';
 import { giveFeedback } from '@/lib/feedback';
 import { useHunterStore } from '@/store/hunter-store';
+import { useReminderStore } from '@/store/reminder-store';
 import { isValidName, NAME_MIN } from '@/types/hunter';
 
-type Scene = 'heartbeat' | 'call' | 'name' | 'avatar' | 'awakened';
+type Scene = 'heartbeat' | 'call' | 'name' | 'alerts' | 'avatar' | 'awakened';
 
-const previous: Partial<Record<Scene, Scene>> = { name: 'call', avatar: 'name', awakened: 'avatar' };
+const previous: Partial<Record<Scene, Scene>> = { name: 'call', alerts: 'name', avatar: 'name', awakened: 'avatar' };
 
 /** First launch only: the System finds its hunter. Saving the profile unlocks the rest of the app. */
 export default function AwakeningScreen() {
@@ -27,6 +28,13 @@ export default function AwakeningScreen() {
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState(avatars[0].id);
   const [saving, setSaving] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const { allowed, refresh, ask, markAsked } = useReminderStore();
+
+  // Older Android versions allow notifications from the start, so there is nothing to ask.
+  useEffect(() => {
+    refresh().catch((error) => console.warn('Could not check notifications', error));
+  }, [refresh]);
 
   const showCall = useCallback(() => setScene('call'), []);
 
@@ -44,6 +52,22 @@ export default function AwakeningScreen() {
     if (!isValidName(name)) return;
     Keyboard.dismiss();
     giveFeedback('confirm');
+    setScene(allowed ? 'avatar' : 'alerts');
+  }
+
+  async function allowAlerts() {
+    setAsking(true);
+    try {
+      await ask();
+    } catch (error) {
+      console.warn('Could not ask to send reminders', error);
+    }
+    setAsking(false);
+    setScene('avatar');
+  }
+
+  function skipAlerts() {
+    markAsked();
     setScene('avatar');
   }
 
@@ -82,6 +106,10 @@ export default function AwakeningScreen() {
               </SystemPanel>
             </WindowIn>
           </KeyboardAvoidingView>
+        ) : null}
+
+        {scene === 'alerts' ? (
+          <AlertsScene asking={asking} onAllow={() => void allowAlerts()} onSkip={skipAlerts} />
         ) : null}
 
         {scene === 'avatar' ? (

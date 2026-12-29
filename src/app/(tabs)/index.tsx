@@ -7,16 +7,18 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { DungeonRow, QuestRow } from '@/components/dungeon-card';
 import { GateArt } from '@/components/gate-art';
 import { HunterCard } from '@/components/hunter-card';
+import { PenaltyCard } from '@/components/penalty-card';
 import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { SideQuestCard } from '@/components/side-quest-card';
 import { SystemPanel } from '@/components/system-panel';
 import { palette } from '@/constants/palette';
 import { useNow } from '@/hooks/use-now';
-import { useToggleQuest, useToggleSideQuest } from '@/hooks/use-toggle-quest';
+import { useTogglePenalty, useToggleQuest, useToggleSideQuest } from '@/hooks/use-toggle-quest';
 import { toDateKey } from '@/lib/date';
 import { getDungeon, getHunter } from '@/lib/system';
 import { useChallengeStore } from '@/store/challenge-store';
+import { usePenaltyStore } from '@/store/penalty-store';
 import { sideQuestExp, useSideQuestStore } from '@/store/side-quest-store';
 
 function timeLeft(now: Date) {
@@ -32,6 +34,9 @@ export default function QuestsScreen() {
   const loadChallenges = useChallengeStore((state) => state.loadChallenges);
   const toggleQuest = useToggleQuest();
   const toggleSideQuest = useToggleSideQuest();
+  const togglePenalty = useTogglePenalty();
+  const penalties = usePenaltyStore((state) => state.penalties);
+  const penaltiesFor = usePenaltyStore((state) => state.loadedFor);
   const sideQuest = useSideQuestStore((state) => state.quest);
   const clearedSideQuests = useSideQuestStore((state) => state.completed);
   const now = useNow();
@@ -57,6 +62,10 @@ export default function QuestsScreen() {
   return (
     <Screen eyebrow="Solo Leveling" title="Quests">
       <HunterCard className="mb-5" hunter={hunter} />
+
+      {penaltiesFor === today && penalties.length ? (
+        <PenaltyCard penalties={penalties} onToggle={() => void togglePenalty(penalties[0])} />
+      ) : null}
 
       {loading && challenges.length === 0 ? (
         <ActivityIndicator className="mt-16" color={palette.system} />

@@ -39,6 +39,7 @@ function SystemWindow({ message, onClosed }: { message: SystemMessage; onClosed:
   const content = useSharedValue(0);
   const reward = useSharedValue(0);
 
+  const color = message.tone === 'danger' ? palette.danger : palette.system;
   const hasActions = Boolean(message.actions?.length);
   const closing = useRef(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -119,11 +120,11 @@ function SystemWindow({ message, onClosed }: { message: SystemMessage; onClosed:
   }));
 
   const frame = (
-    <Animated.View style={[styles.frame, frameStyle]}>
-      <View className="border border-system/40 px-6 py-7">
+    <Animated.View style={[styles.frame, { borderColor: color, boxShadow: `0px 0px 36px ${color}66` }, frameStyle]}>
+      <View className="border px-6 py-7" style={{ borderColor: `${color}66` }}>
         <Animated.View style={contentStyle}>
-          <View className="mb-5 self-center border border-system px-4 py-1.5">
-            <Text className="text-xs font-display uppercase tracking-[4px] text-system">
+          <View className="mb-5 self-center border px-4 py-1.5" style={{ borderColor: color }}>
+            <Text className="text-xs font-display uppercase tracking-[4px]" style={{ color }}>
               {message.tag ?? 'System'}
             </Text>
           </View>
@@ -148,10 +149,10 @@ function SystemWindow({ message, onClosed }: { message: SystemMessage; onClosed:
           ) : null}
         </Animated.View>
       </View>
-      <View className="absolute -left-0.5 -top-0.5 h-5 w-5 border-l-4 border-t-4 border-system" />
-      <View className="absolute -right-0.5 -top-0.5 h-5 w-5 border-r-4 border-t-4 border-system" />
-      <View className="absolute -bottom-0.5 -left-0.5 h-5 w-5 border-b-4 border-l-4 border-system" />
-      <View className="absolute -bottom-0.5 -right-0.5 h-5 w-5 border-b-4 border-r-4 border-system" />
+      <View className="absolute -left-0.5 -top-0.5 h-5 w-5 border-l-4 border-t-4" style={{ borderColor: color }} />
+      <View className="absolute -right-0.5 -top-0.5 h-5 w-5 border-r-4 border-t-4" style={{ borderColor: color }} />
+      <View className="absolute -bottom-0.5 -left-0.5 h-5 w-5 border-b-4 border-l-4" style={{ borderColor: color }} />
+      <View className="absolute -bottom-0.5 -right-0.5 h-5 w-5 border-b-4 border-r-4" style={{ borderColor: color }} />
     </Animated.View>
   );
 
@@ -187,8 +188,6 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     padding: 5,
     borderWidth: 1,
-    borderColor: palette.system,
     backgroundColor: palette.surface,
-    boxShadow: `0px 0px 36px ${palette.system}66`,
   },
 });

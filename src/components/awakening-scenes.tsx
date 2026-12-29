@@ -1,3 +1,4 @@
+import { BellRing } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -105,6 +106,31 @@ export function CallScene({ onAccept }: { onAccept: () => void }) {
         </SystemPanel>
       </WindowIn>
     </Pressable>
+  );
+}
+
+/** Explains the reminders before the phone shows its own permission prompt. */
+export function AlertsScene({ asking, onAllow, onSkip }: { asking: boolean; onAllow: () => void; onSkip: () => void }) {
+  return (
+    <View className="flex-1 justify-center px-7">
+      <WindowIn>
+        <SystemPanel label="Notifications" glow>
+          <View className="items-center px-2 py-5">
+            <BellRing color={palette.system} size={46} />
+            <Text accessibilityRole="header" className="mt-4 text-center font-display text-2xl text-ink">
+              Let the System call you.
+            </Text>
+            <Text className="mb-6 mt-2 text-center font-label text-lg leading-6 text-muted">
+              One reminder a day for each quest, at the time you choose. None once it is done.
+            </Text>
+            <View className="w-full gap-3">
+              <PrimaryButton label="Allow" loading={asking} onPress={onAllow} />
+              <PrimaryButton label="Not now" variant="secondary" disabled={asking} onPress={onSkip} />
+            </View>
+          </View>
+        </SystemPanel>
+      </WindowIn>
+    </View>
   );
 }
 

@@ -20,7 +20,7 @@ Status: draft, 29 December 2026. Items marked **(proposed)** are suggestions sti
 | Quests (home) with one-tap complete and time left | Built |
 | Challenge page with 21-day path, streak, complete and undo today | Built |
 | Local SQLite storage | Built |
-| Reminders | Time is saved, but no notification is sent |
+| Reminders | Notifies at each quest's set time; skipped once the quest is done; switch in Settings |
 | Measurable targets | Target is saved, but you can't log an actual amount |
 | Finishing a challenge | Moves to "Closed gates" with a clear grade or "Failed"; no clear scene yet |
 | Level, rank, EXP, streaks and 5-week activity | Built, calculated from completed days |
@@ -95,11 +95,12 @@ Each habit trains one stat, chosen when you create it. Each completed quest give
 
 After a clear you can extract the shadow, then retire the habit or enter the dungeon again.
 
-### Penalty Zone (confirmed)
+### Penalty Zone (built)
 
 - Missing a day opens a penalty quest the next day: a small, optional extra task.
 - Finishing it **saves your streak**. The missed day still shows as missed and still counts against your clear grade.
 - Ignoring it resets the streak. Nothing else is lost.
+- Quests missed on the same day share one penalty task. It gives no EXP and only appears when there is a streak to save.
 - Limit: one saved streak per dungeon every 7 days.
 - Penalty tasks must be safe and doable. The app never suggests extreme exercise, skipping meals or losing sleep.
 - **Rest mode** pauses all dungeons for illness or travel, with no penalty.
@@ -220,7 +221,7 @@ This is a personal app, so it uses the Solo Leveling name and theme. If it is ev
 | `side_quests` table: date, task, EXP, status (done) | One offer per day, and its history |
 | `shadows` table: challenge, name, grade, date | Army |
 | `titles` table: title, date earned | Achievements |
-| `penalties` table: challenge, missed date, status | Penalty quests |
+| `penalties` table (built): challenge, missed date, task, streak, status | Penalty quests |
 | `rest_periods` table: start, end | Rest mode |
 | `challenges.stat` column | Which stat a habit trains |
 | Use the existing `daily_entries.value` for the real logged amount | Measurable habits |
@@ -249,7 +250,7 @@ Existing challenges must survive every upgrade. When EXP first ships, past compl
 
 - [x] One-tap completion from Home
 - [ ] Log real amounts for measurable habits
-- [ ] Working daily reminders, cancelled once the quest is done
+- [x] Working daily reminders, cancelled once the quest is done
 - [ ] Edit and delete a challenge
 - [ ] Basic Settings screen
 - [ ] Export and import data
@@ -265,7 +266,7 @@ Existing challenges must survive every upgrade. When EXP first ships, past compl
 - [x] Level-up and rank-up windows
 - [x] Sound and vibration for quest, level-up, rank-up and undo
 - [x] Side quests, with history on Status
-- [x] Awakening onboarding: intro, name and a 2D avatar
+- [x] Awakening onboarding: intro, name, notification permission and a 2D avatar
 - [ ] 3D fighters for the avatar picker (needs models and a new Expo build)
 
 **Done when:** completing a quest visibly moves your level, and undoing it moves it back.
@@ -275,7 +276,7 @@ Existing challenges must survive every upgrade. When EXP first ships, past compl
 - [x] Clear grades
 - [ ] Day 21 boss moment
 - [ ] Shadow extraction and Army screen
-- [ ] Penalty quests and saved streaks
+- [x] Penalty quests and saved streaks
 - [ ] Rest mode
 - [ ] Titles
 

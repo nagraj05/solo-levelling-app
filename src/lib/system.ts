@@ -80,22 +80,27 @@ export function getHunter(challenges: Challenge[], today: string, sideQuestExp: 
   return { level, rank, totalExp, levelExp, nextLevelExp: expToNextLevel(level) };
 }
 
-/** Current streak still counts if today is not done yet, because the day is not over. */
-export function getStreaks(dates: Iterable<string>, today: string) {
+/**
+ * Current streak still counts if today is not done yet, because the day is not over.
+ * `saved` days were missed but had their penalty cleared: they keep a streak going without adding to it.
+ */
+export function getStreaks(dates: Iterable<string>, today: string, saved: Iterable<string> = []) {
   const days = new Set(dates);
+  const unbroken = new Set([...days, ...saved]);
 
   let current = 0;
   let cursor = days.has(today) ? today : addDays(today, -1);
-  while (days.has(cursor)) {
-    current += 1;
+  while (unbroken.has(cursor)) {
+    if (days.has(cursor)) current += 1;
     cursor = addDays(cursor, -1);
   }
 
   let best = 0;
   let run = 0;
   let previous: string | null = null;
-  for (const date of [...days].sort()) {
-    run = previous !== null && addDays(previous, 1) === date ? run + 1 : 1;
+  for (const date of [...unbroken].sort()) {
+    if (previous === null || addDays(previous, 1) !== date) run = 0;
+    if (days.has(date)) run += 1;
     best = Math.max(best, run);
     previous = date;
   }

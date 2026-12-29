@@ -163,3 +163,11 @@ const charge = track(1);
 charge.riser(0, 0.95, 70, 420, 0.5);
 charge.whoosh(0.15, 0.85, 1.1);
 save('charge', charge, 0.7);
+
+// Penalty issued: a heavy hit under two falling notes.
+const penalty = track(1.5);
+penalty.boom(OPEN, 1, 1.1);
+penalty.pad(OPEN, 1.3, [note.E3, 174.61], 0.22);
+penalty.bell(REWARD, note.B4, 0.3, 0.7);
+penalty.bell(REWARD + 0.2, 349.23, 0.36, 0.9);
+save('penalty', penalty, 0.75);

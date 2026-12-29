@@ -1,26 +1,45 @@
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, Switch, Text, View } from 'react-native';
 
 import { AvatarPortrait } from '@/components/avatar-portrait';
 import { Screen } from '@/components/screen';
 import { SystemPanel } from '@/components/system-panel';
 import { palette } from '@/constants/palette';
 import { giveFeedback } from '@/lib/feedback';
+import { SAVE_EVERY_DAYS } from '@/lib/penalties';
 import { clearGrades, QUEST_EXP, ranks } from '@/lib/system';
 import { useHunterStore } from '@/store/hunter-store';
+import { useReminderStore } from '@/store/reminder-store';
 import { useSettingsStore } from '@/store/settings-store';
 
 const rules = [
   `Each completed quest grants ${QUEST_EXP} EXP. Undoing it takes the EXP back.`,
   'A day ends at midnight. A missed day cannot be completed later.',
+  `Miss a day and a penalty quest appears the next day. Clearing it saves your streak, once every ${SAVE_EVERY_DAYS} days per quest.`,
   `Complete at least ${clearGrades[clearGrades.length - 1].minDays} of 21 days to clear a dungeon and earn its shadow.`,
   'Finish every daily quest and the System offers a side quest. It is gone at midnight.',
 ];
 
 export default function SettingsScreen() {
-  const { sound, vibration, setSound, setVibration } = useSettingsStore();
+  const { sound, vibration, reminders, setSound, setVibration, setReminders } = useSettingsStore();
+  const allowed = useReminderStore((state) => state.allowed);
+  const ask = useReminderStore((state) => state.ask);
   const profile = useHunterStore((state) => state.profile);
+
+  async function onRemindersChange(enabled: boolean) {
+    setReminders(enabled);
+    if (!enabled) return;
+    try {
+      if (await ask()) return;
+    } catch (error) {
+      console.warn('Could not ask to send reminders', error);
+    }
+    Alert.alert('Notifications are blocked', 'Allow notifications for Solo Leveling in your phone settings.', [
+      { text: 'Not now', style: 'cancel' },
+      { text: 'Open settings', onPress: () => void Linking.openSettings() },
+    ]);
+  }
 
   return (
     <Screen eyebrow="System" title="Settings">
@@ -63,6 +82,19 @@ export default function SettingsScreen() {
         />
       </SystemPanel>
 
+      <SystemPanel className="mb-4" label="Reminders">
+        <SettingSwitch
+          label="Daily quest reminders"
+          hint={
+            reminders && allowed === false
+              ? 'Your phone is blocking them. Turn this on to allow them.'
+              : 'At the time you set for each quest. Skipped once it is done.'
+          }
+          value={reminders && allowed !== false}
+          onChange={(enabled) => void onRemindersChange(enabled)}
+        />
+      </SystemPanel>
+
       <SystemPanel className="mb-4" label="Rules of the System">
         {rules.map((rule, index) => (
           <View key={rule} className="flex-row py-2">
@@ -87,7 +119,7 @@ export default function SettingsScreen() {
 
       <SystemPanel tone="quiet" label="Still sealed">
         <Text className="font-label text-lg leading-7 text-muted">
-          Reminders, rest mode and backup are not available yet.
+          Rest mode and backup are not available yet.
         </Text>
       </SystemPanel>
     </Screen>

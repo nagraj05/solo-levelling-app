@@ -6,9 +6,11 @@ import { toDateKey } from '@/lib/date';
 import { giveFeedback } from '@/lib/feedback';
 import { getHunter, QUEST_EXP } from '@/lib/system';
 import { useChallengeStore } from '@/store/challenge-store';
+import { usePenaltyStore } from '@/store/penalty-store';
 import { sideQuestExp, useSideQuestStore } from '@/store/side-quest-store';
 import { useSystemStore } from '@/store/system-store';
 import type { Challenge } from '@/types/challenge';
+import type { Penalty } from '@/types/penalty';
 import type { SideQuest } from '@/types/side-quest';
 
 /** Time for the quest row to flash before the System window covers it. */
@@ -19,7 +21,7 @@ type Job = {
   toggle: () => Promise<boolean>;
   title: string;
   name: string;
-  exp: number;
+  reward: string;
   flashFirst: boolean;
 };
 
@@ -36,7 +38,7 @@ function useToggle() {
   const setHeld = useSystemStore((state) => state.setHeld);
   const busy = useRef(false);
 
-  return async ({ toggle, title, name, exp, flashFirst }: Job) => {
+  return async ({ toggle, title, name, reward, flashFirst }: Job) => {
     // A double tap must not complete the quest and undo it again.
     if (busy.current) return;
     busy.current = true;
@@ -52,7 +54,6 @@ function useToggle() {
       if (flashFirst) await new Promise((resolve) => setTimeout(resolve, FLASH_MS));
 
       const after = currentHunter();
-      const reward = `+${exp} EXP`;
       if (after.rank !== before.rank) {
         announce({ title: 'Rank up', body: `You are now a ${after.rank}-rank hunter.`, reward, feedback: 'rank' });
       } else if (after.level > before.level) {
@@ -80,7 +81,7 @@ export function useToggleQuest() {
       toggle: () => toggleToday(db, challenge),
       title: 'Quest complete',
       name: challenge.name,
-      exp: QUEST_EXP,
+      reward: `+${QUEST_EXP} EXP`,
       flashFirst,
     });
 }
@@ -95,7 +96,22 @@ export function useToggleSideQuest() {
       toggle: () => toggle(db, quest),
       title: 'Side quest complete',
       name: quest.title,
-      exp: quest.exp,
+      reward: `+${quest.exp} EXP`,
+      flashFirst: true,
+    });
+}
+
+export function useTogglePenalty() {
+  const db = useSQLiteContext();
+  const toggle = usePenaltyStore((state) => state.toggle);
+  const run = useToggle();
+
+  return (penalty: Penalty) =>
+    run({
+      toggle: () => toggle(db, penalty),
+      title: 'Penalty cleared',
+      name: 'Your streak is saved.',
+      reward: `${penalty.streak} ${penalty.streak === 1 ? 'day' : 'days'}`,
       flashFirst: true,
     });
 }

@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-const DATABASE_VERSION = 3;
+const DATABASE_VERSION = 4;
 
 export async function migrateDatabase(db: SQLiteDatabase) {
   const result = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
@@ -68,6 +68,20 @@ export async function migrateDatabase(db: SQLiteDatabase) {
       avatar TEXT NOT NULL,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
+    );
+  `);
+
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS penalties (
+      challenge_id TEXT NOT NULL,
+      missed_date TEXT NOT NULL,
+      title TEXT NOT NULL,
+      streak INTEGER NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('issued', 'seen', 'completed')),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (challenge_id, missed_date),
+      FOREIGN KEY(challenge_id) REFERENCES challenges(id) ON DELETE CASCADE
     );
   `);
 

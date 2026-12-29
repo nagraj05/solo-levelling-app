@@ -18,6 +18,7 @@ import { useToggleQuest } from '@/hooks/use-toggle-quest';
 import { addDays, formatShortDate, toDateKey } from '@/lib/date';
 import { clearGradeFor, clearGrades, DUNGEON_DAYS, getDungeon, getStreaks, rankColor } from '@/lib/system';
 import { useChallengeStore } from '@/store/challenge-store';
+import { usePenaltyStore } from '@/store/penalty-store';
 
 export default function DungeonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,6 +26,7 @@ export default function DungeonScreen() {
   const challenge = useChallengeStore((state) => state.selectedChallenge);
   const entries = useChallengeStore((state) => state.entries);
   const loadChallenge = useChallengeStore((state) => state.loadChallenge);
+  const saved = usePenaltyStore((state) => state.saved);
   const toggleQuest = useToggleQuest();
   const today = toDateKey(useNow());
 
@@ -42,7 +44,8 @@ export default function DungeonScreen() {
 
   const dungeon = getDungeon(challenge, today);
   const completedDates = new Set(entries.map((entry) => entry.entryDate));
-  const streak = getStreaks(completedDates, today);
+  const savedDates = saved.filter((day) => day.challengeId === challenge.id).map((day) => day.missedDate);
+  const streak = getStreaks(completedDates, today, savedDates);
   const ended = dungeon.phase === 'ended';
   const active = dungeon.phase === 'active';
 
