@@ -11,6 +11,7 @@ import { PrimaryButton } from '@/components/primary-button';
 import { SystemPanel } from '@/components/system-panel';
 import { WindowIn } from '@/components/window-in';
 import { avatars } from '@/lib/avatars';
+import { giveFeedback } from '@/lib/feedback';
 import { useHunterStore } from '@/store/hunter-store';
 import { isValidName, NAME_MIN } from '@/types/hunter';
 
@@ -42,6 +43,7 @@ export default function AwakeningScreen() {
   function confirmName() {
     if (!isValidName(name)) return;
     Keyboard.dismiss();
+    giveFeedback('confirm');
     setScene('avatar');
   }
 

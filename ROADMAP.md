@@ -312,7 +312,7 @@ Existing challenges must survive every upgrade. When EXP first ships, past compl
 
 - **Missed day:** a penalty quest the next day saves the streak. The day still shows as missed.
 - **Name and audience:** Solo Leveling, for personal use.
-- **Animation:** Reanimated and Skia, not GSAP.
+- **Animation:** Reanimated, not GSAP. Skia was removed for now because nothing used it and Expo builds were failing; add it back for the "Arise" scene.
 - **Color:** icy blue (`system`, `#4CC9FF`) for System windows and the EXP bar; purple (`accent`, `#7C5CFC`) for shadows and buttons.
 
 ## Open decisions

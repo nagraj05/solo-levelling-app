@@ -1,20 +1,22 @@
-import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ArrowRight, Bell, CalendarDays, ChevronDown } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { BackHandler, Keyboard, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { BackHandler, Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { z } from 'zod';
 
+import { CalendarPicker } from '@/components/calendar-picker';
 import { ChallengeIcon, challengeIconOptions } from '@/components/challenge-icon';
+import { ClockPicker } from '@/components/clock-picker';
 import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { StepProgress } from '@/components/step-progress';
 import { SystemPanel } from '@/components/system-panel';
 import { palette } from '@/constants/palette';
-import { formatLongDate, fromDateKey, toDateKey } from '@/lib/date';
+import { formatLongDate, toDateKey } from '@/lib/date';
+import { formatTime } from '@/lib/time';
 import { useChallengeStore } from '@/store/challenge-store';
 
 const colors = ['#7C5CFC', '#35C5F0', '#37D67A', '#FFB84D', '#FF6262', '#EC6AD0'];
@@ -98,25 +100,6 @@ export default function CreateChallengeScreen() {
     if (!(await trigger(steps[step].fields))) return;
     Keyboard.dismiss();
     setStep(step + 1);
-  }
-
-  const timeValue = new Date();
-  const [hours, minutes] = reminderTime.split(':').map(Number);
-  timeValue.setHours(hours, minutes, 0, 0);
-
-  function onDateChange(event: DateTimePickerEvent, date?: Date) {
-    if (Platform.OS === 'android') setShowDate(false);
-    if (event.type === 'set' && date) setValue('startDate', toDateKey(date), { shouldValidate: true });
-  }
-
-  function onTimeChange(event: DateTimePickerEvent, date?: Date) {
-    if (Platform.OS === 'android') setShowTime(false);
-    if (event.type === 'set' && date) {
-      setValue(
-        'reminderTime',
-        `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`,
-      );
-    }
   }
 
   const onSubmit = handleSubmit(async (values) => {
@@ -223,6 +206,8 @@ export default function CreateChallengeScreen() {
           <View className="mb-5">
             <FieldLabel>Start date</FieldLabel>
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Start date, ${formatLongDate(startDate)}`}
               onPress={() => setShowDate(true)}
               className="flex-row items-center border border-line bg-canvas p-4">
               <CalendarDays color={palette.system} size={20} />
@@ -230,11 +215,14 @@ export default function CreateChallengeScreen() {
               <ChevronDown color={palette.muted} size={19} />
             </Pressable>
             {showDate ? (
-              <DateTimePicker
-                value={fromDateKey(startDate)}
-                mode="date"
-                minimumDate={fromDateKey(toDateKey())}
-                onChange={onDateChange}
+              <CalendarPicker
+                value={startDate}
+                min={toDateKey()}
+                onCancel={() => setShowDate(false)}
+                onSet={(date) => {
+                  setValue('startDate', date, { shouldValidate: true });
+                  setShowDate(false);
+                }}
               />
             ) : null}
           </View>
@@ -319,13 +307,24 @@ export default function CreateChallengeScreen() {
           <View>
             <FieldLabel>Daily reminder</FieldLabel>
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Daily reminder, ${formatTime(reminderTime)}`}
               onPress={() => setShowTime(true)}
               className="flex-row items-center border border-line bg-canvas p-4">
               <Bell color={palette.system} size={20} />
-              <Text className="ml-3 flex-1 font-display text-lg text-ink">{reminderTime}</Text>
+              <Text className="ml-3 flex-1 font-display text-lg text-ink">{formatTime(reminderTime)}</Text>
               <ChevronDown color={palette.muted} size={19} />
             </Pressable>
-            {showTime ? <DateTimePicker value={timeValue} mode="time" onChange={onTimeChange} /> : null}
+            {showTime ? (
+              <ClockPicker
+                value={reminderTime}
+                onCancel={() => setShowTime(false)}
+                onSet={(time) => {
+                  setValue('reminderTime', time);
+                  setShowTime(false);
+                }}
+              />
+            ) : null}
           </View>
         </SystemPanel>
       ) : null}

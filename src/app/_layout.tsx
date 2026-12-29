@@ -54,7 +54,8 @@ function AppShell() {
   const db = useSQLiteContext();
   const profile = useHunterStore((state) => state.profile);
   const loadProfile = useHunterStore((state) => state.load);
-  const [greeting, setGreeting] = useState(false);
+  // Starts true so the Quests screen never flashes before the greeting.
+  const [greeting, setGreeting] = useState(true);
   const [loadError, setLoadError] = useState<unknown>(null);
   const endGreeting = useCallback(() => setGreeting(false), []);
 

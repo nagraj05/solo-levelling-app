@@ -53,6 +53,27 @@ function track(seconds) {
         return gain * Math.min(1, t / 0.003) * Math.exp(-t * 6) * (1 - p) * Math.tanh(1.8 * Math.sin(phase));
       });
     },
+    /** Blade through air: bright noise with a short metallic ring. */
+    cut(start, length, gain) {
+      let low = 0;
+      add(start, length, (t, p) => {
+        low += (0.5 - 0.35 * p) * (noise() - low);
+        return gain * Math.sin(Math.PI * Math.sqrt(p)) ** 2 * (noise() - low) * 0.6;
+      });
+      add(start + length * 0.3, 0.4, (t, p) => {
+        const ring = Math.sin(TAU * 3140 * t) + 0.6 * Math.sin(TAU * 4710 * t) + 0.4 * Math.sin(TAU * 6230 * t);
+        return gain * 0.16 * Math.min(1, t / 0.002) * Math.exp(-t * 16) * (1 - p) * ring;
+      });
+    },
+    /** Tone that climbs in pitch and loudness. */
+    riser(start, length, from, to, gain) {
+      let phase = 0;
+      add(start, length, (t, p) => {
+        phase += (TAU * from * (to / from) ** p) / RATE;
+        const throb = 0.75 + 0.25 * Math.sin(TAU * (5 + 14 * p) * t);
+        return gain * p ** 1.6 * throb * (Math.sin(phase) + 0.5 * Math.sin(2.01 * phase) + 0.3 * Math.sin(3 * phase));
+      });
+    },
     /** Slow, wide synth chord. */
     pad(start, length, freqs, gain) {
       add(start, length, (t, p) => {
@@ -122,3 +143,23 @@ const undo = track(0.35);
 undo.bell(0, note.B4, 0.4, 0.2);
 undo.bell(0.08, note.E4, 0.4, 0.26);
 save('undo', undo, 0.4);
+
+// Name accepted: a soft click of air, then a rising pair.
+const confirm = track(0.8);
+confirm.whoosh(0, 0.12, 0.8);
+confirm.bell(0.03, note.B4, 0.35, 0.4);
+confirm.bell(0.13, note.E5, 0.45, 0.6);
+confirm.bell(0.13, note.B5, 0.18, 0.6);
+save('confirm', confirm, 0.6);
+
+// Two cuts, in time with the slashes in src/components/avatar-picker.tsx.
+const slash = track(0.65);
+slash.cut(0.05, 0.16, 1);
+slash.cut(0.18, 0.2, 1.2);
+save('slash', slash, 0.6);
+
+// Power building for 900 ms until the flash in src/components/awakening-scenes.tsx.
+const charge = track(1);
+charge.riser(0, 0.95, 70, 420, 0.5);
+charge.whoosh(0.15, 0.85, 1.1);
+save('charge', charge, 0.7);

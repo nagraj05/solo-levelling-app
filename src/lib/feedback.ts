@@ -4,7 +4,7 @@ import { Vibration } from 'react-native';
 
 import { useSettingsStore } from '@/store/settings-store';
 
-export type FeedbackKind = 'quest' | 'level' | 'rank' | 'undo' | 'offer' | 'heartbeat' | 'slash';
+export type FeedbackKind = 'quest' | 'level' | 'rank' | 'undo' | 'offer' | 'heartbeat' | 'slash' | 'confirm' | 'charge' | 'tick';
 
 /** Kinds without a sound only vibrate. */
 const sounds: Partial<Record<FeedbackKind, number>> = {
@@ -13,6 +13,9 @@ const sounds: Partial<Record<FeedbackKind, number>> = {
   rank: require('@/assets/sounds/rank.wav'),
   undo: require('@/assets/sounds/undo.wav'),
   offer: require('@/assets/sounds/quest.wav'),
+  confirm: require('@/assets/sounds/confirm.wav'),
+  slash: require('@/assets/sounds/slash.wav'),
+  charge: require('@/assets/sounds/charge.wav'),
 };
 
 /**
@@ -27,6 +30,9 @@ const vibrations: Record<FeedbackKind, number[]> = {
   offer: [0, 15, 105, 30, 90, 30],
   heartbeat: [400, 45, 175, 60, 720, 45, 175, 60],
   slash: [60, 20, 110, 30],
+  confirm: [0, 15, 115, 35],
+  charge: [0, 30, 170, 40, 140, 50, 110, 60, 80, 80],
+  tick: [0, 10],
 };
 
 // Builds made before sound was added don't contain the native module; stay silent there.

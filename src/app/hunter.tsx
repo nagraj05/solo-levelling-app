@@ -9,6 +9,7 @@ import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { SystemPanel } from '@/components/system-panel';
 import { avatars } from '@/lib/avatars';
+import { giveFeedback } from '@/lib/feedback';
 import { useHunterStore } from '@/store/hunter-store';
 import { isValidName } from '@/types/hunter';
 
@@ -24,6 +25,7 @@ export default function EditHunterScreen() {
     setSaving(true);
     try {
       await save(db, { name, avatar });
+      giveFeedback('confirm');
       router.back();
     } catch (error) {
       setSaving(false);

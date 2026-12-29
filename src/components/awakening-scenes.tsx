@@ -143,6 +143,7 @@ export function AwakenedScene({
   const shake = useSharedValue(0);
 
   useEffect(() => {
+    giveFeedback('charge');
     charge.set(withTiming(1, { duration: CHARGE_MS, easing: Easing.in(Easing.quad) }));
     flash.set(
       withDelay(CHARGE_MS - 60, withSequence(withTiming(1, { duration: 60 }), withTiming(0, { duration: 520 }))),
