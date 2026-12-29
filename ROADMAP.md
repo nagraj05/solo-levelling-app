@@ -22,10 +22,10 @@ Status: draft, 29 December 2026. Items marked **(proposed)** are suggestions sti
 | Local SQLite storage | Built |
 | Reminders | Notifies at each quest's set time; skipped once the quest is done; switch in Settings |
 | Measurable targets | Target is saved, but you can't log an actual amount |
-| Finishing a challenge | Moves to "Closed gates" with a clear grade or "Failed"; no clear scene yet |
+| Finishing a challenge | Moves to "Closed gates" with a clear grade or "Failed"; the Arise scene plays the first time the app opens after a clear |
 | Level, rank, EXP, streaks and 5-week activity | Built, calculated from completed days |
 | Solo Leveling look on every screen | Built |
-| Shadow army | Gallery built; shadows appear when a dungeon is cleared. No naming or extraction scene |
+| Shadow army | Gallery built; each shadow rises in the Arise scene. No naming yet |
 | Sound and vibration, with switches in Settings | Built; sound needs the build started on 29 December |
 | Settings | Sound and vibration switches, rules and ranks |
 
@@ -202,7 +202,7 @@ Short, formal and slightly cold, but never insulting.
 | Library | Use it for | Status |
 |---|---|---|
 | **Reanimated** | Windows opening, EXP bar filling, numbers, button and list motion | Installed (4.7.1) |
-| **Skia** (`@shopify/react-native-skia`) | Glowing borders, shadow smoke, particles, the "Arise" scene | Installed (2.14.0), not used yet |
+| **Skia** (`@shopify/react-native-skia`) | Not needed so far. The Arise scene uses Reanimated, SVG and two smoke images | Removed |
 | **Vibration** (built into React Native) | Buzz patterns in time with the animation | In use |
 
 - Skia accepts Reanimated values directly, so both run from the same animation.
@@ -276,7 +276,7 @@ Existing challenges must survive every upgrade. When EXP first ships, past compl
 
 - [x] Clear grades
 - [ ] Day 21 boss moment
-- [ ] Shadow extraction and Army screen
+- [x] Shadow extraction (the Arise scene) and Army screen
 - [x] Penalty quests and saved streaks
 - [ ] Rest mode
 - [ ] Titles
@@ -314,7 +314,7 @@ Existing challenges must survive every upgrade. When EXP first ships, past compl
 
 - **Missed day:** a penalty quest the next day saves the streak. The day still shows as missed.
 - **Name and audience:** Solo Leveling, for personal use.
-- **Animation:** Reanimated, not GSAP. Skia was removed for now because nothing used it and Expo builds were failing; add it back for the "Arise" scene.
+- **Animation:** Reanimated, not GSAP. Skia was removed for now because nothing used it and Expo builds were failing. The "Arise" scene works without it.
 - **Color:** icy blue (`system`, `#4CC9FF`) for System windows and the EXP bar; purple (`accent`, `#7C5CFC`) for shadows and buttons.
 
 ## Open decisions

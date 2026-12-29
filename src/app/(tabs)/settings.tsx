@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BookOpen, ChevronRight, Save, type LucideIcon } from 'lucide-react-native';
+import { BookOpen, ChevronRight, Ghost, Save, type LucideIcon } from 'lucide-react-native';
 import { Alert, Linking, Pressable, Switch, Text, View } from 'react-native';
 
 import { AvatarPortrait } from '@/components/avatar-portrait';
@@ -11,6 +11,7 @@ import { giveFeedback } from '@/lib/feedback';
 import { useHunterStore } from '@/store/hunter-store';
 import { useReminderStore } from '@/store/reminder-store';
 import { useSettingsStore } from '@/store/settings-store';
+import { useSystemStore } from '@/store/system-store';
 
 export default function SettingsScreen() {
   const { sound, vibration, reminders, setSound, setVibration, setReminders } = useSettingsStore();
@@ -90,8 +91,27 @@ export default function SettingsScreen() {
       </SystemPanel>
 
       <UpdatePanel />
+
+      {/* Only while developing: the real scene needs a finished 21-day dungeon. Saves nothing. */}
+      {__DEV__ ? (
+        <SystemPanel className="mt-4" label="Development" tone="shadow">
+          <SettingLink icon={Ghost} label="Preview Arise scene" onPress={previewArise} />
+        </SystemPanel>
+      ) : null}
     </Screen>
   );
+}
+
+function previewArise() {
+  useSystemStore.getState().announce({
+    title: 'Dungeon cleared',
+    body: 'Morning run',
+    feedback: 'arise',
+    arise: {
+      clear: { id: 'preview', name: 'Morning run', completedDays: 21, endDate: '', grade: 'S', exp: 300, shadow: 'Elite' },
+      onArise: () => {},
+    },
+  });
 }
 
 function SettingSwitch({

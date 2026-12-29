@@ -46,7 +46,7 @@ It works offline and needs no account; only checking for updates uses the intern
 | ✨ **Side quests** | Finish every quest and get a small bonus offer, with a timer to accept it |
 | 🩸 **Penalty quests** | Miss a day, then clear a penalty the next day to save your streak |
 | 🔥 **Celebrations** | Full-screen level-up and rank-up pages, plus a flame every 5 days of a streak |
-| 👤 **Shadow army** | Each cleared dungeon adds a shadow |
+| 👤 **Shadow army** | Clear a dungeon, say "Arise", and its shadow joins you |
 | 🔔 **Reminders** | A daily notification at each quest's time, skipped once it's done |
 | 💾 **Backup** | Save everything to one file and restore it on any phone |
 | ⬆️ **Updates** | Check GitHub for a new version from Settings |

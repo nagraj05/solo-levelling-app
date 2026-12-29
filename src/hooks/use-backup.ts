@@ -5,7 +5,9 @@ import { Alert } from 'react-native';
 
 import { exportTables, importTables } from '@/db/backup';
 import { readBackup, writeBackup, type Backup } from '@/lib/backup';
+import { getClears } from '@/lib/arise';
 import { formatShortDate, toDateKey } from '@/lib/date';
+import { markArisen } from '@/store/arise-store';
 import { useChallengeStore } from '@/store/challenge-store';
 import { useHunterStore } from '@/store/hunter-store';
 import { usePenaltyStore } from '@/store/penalty-store';
@@ -94,6 +96,8 @@ export function useBackup() {
         useSideQuestStore.getState().load(db),
         usePenaltyStore.getState().load(db),
       ]);
+      // These shadows rose before the backup was made.
+      markArisen(getClears(useChallengeStore.getState().challenges, toDateKey()).map((clear) => clear.id));
       await useHunterStore.getState().load(db);
       Alert.alert('Backup restored', `Welcome back, ${backup.tables.hunter[0].name}.`);
     });

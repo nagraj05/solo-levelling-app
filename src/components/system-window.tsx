@@ -8,6 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { ArisePage } from '@/components/arise-page';
 import { CountdownBar } from '@/components/countdown-bar';
 import { LevelUpPage } from '@/components/level-up-page';
 import { PrimaryButton } from '@/components/primary-button';
@@ -31,6 +32,9 @@ export function SystemWindowHost() {
   const dismiss = useSystemStore((state) => state.dismiss);
 
   if (!message) return null;
+  if (message.arise) {
+    return <ArisePage key={message.id} arise={message.arise} onClosed={() => dismiss(message.id)} />;
+  }
   if (message.levelUp) {
     return <LevelUpPage key={message.id} levelUp={message.levelUp} onClosed={() => dismiss(message.id)} />;
   }

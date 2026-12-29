@@ -180,3 +180,15 @@ streak.boom(1.4, 0.8);
 streak.pad(1.4, 1.4, [note.E4, note.B4, note.Gs5], 0.18);
 [note.E5, note.B5, note.E6].forEach((freq, i) => streak.bell(1.42 + i * 0.07, freq, 0.36, 1.1));
 save('streak', streak, 0.8);
+
+// The order is given, the shadow climbs out of the smoke, and its eyes open at 2300 ms. Timed to src/components/arise-page.tsx.
+const arise = track(4.4);
+arise.boom(0, 0.8, 1);
+arise.whoosh(0.3, 2, 2.2);
+arise.riser(0.6, 1.68, 41, 165, 0.5);
+arise.pad(0.4, 2.2, [82.41, 123.47, 130.81], 0.2);
+arise.boom(2.3, 1.3, 1.4);
+arise.cut(2.28, 0.25, 0.7);
+arise.pad(2.3, 2.1, [82.41, note.E3, 196, note.B3], 0.3);
+[note.E4, 392, note.B4, note.E5].forEach((freq, i) => arise.bell(2.36 + i * 0.09, freq, 0.26, 1.5));
+save('arise', arise, 0.85);

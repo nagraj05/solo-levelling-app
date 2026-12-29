@@ -27,6 +27,7 @@ export function PenaltyHost() {
 
   useEffect(() => {
     if (!systemFree || !issued || announcedFor.current === issued.missedDate) return;
+    if (!useSystemStore.getState().isFree()) return;
     announcedFor.current = issued.missedDate;
     announce({
       tag: 'Penalty quest',

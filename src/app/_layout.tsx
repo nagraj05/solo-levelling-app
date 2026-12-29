@@ -9,6 +9,7 @@ import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 
+import { AriseHost } from '@/components/arise-host';
 import { PenaltyHost } from '@/components/penalty-host';
 import { ReminderHost } from '@/components/reminder-host';
 import { SideQuestHost } from '@/components/side-quest-host';
@@ -90,6 +91,7 @@ function AppShell() {
           <Stack.Screen name="awakening" options={{ animation: 'fade' }} />
         </Stack.Protected>
       </Stack>
+      {profile && !greeting ? <AriseHost /> : null}
       {profile && !greeting ? <PenaltyHost /> : null}
       {profile && !greeting ? <SideQuestHost /> : null}
       {profile && !greeting ? <ReminderHost /> : null}
