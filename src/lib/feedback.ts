@@ -4,7 +4,7 @@ import { Vibration } from 'react-native';
 
 import { useSettingsStore } from '@/store/settings-store';
 
-export type FeedbackKind = 'quest' | 'level' | 'rank' | 'undo' | 'offer' | 'heartbeat' | 'slash' | 'confirm' | 'charge' | 'tick' | 'penalty';
+export type FeedbackKind = 'quest' | 'level' | 'rank' | 'undo' | 'offer' | 'heartbeat' | 'slash' | 'confirm' | 'charge' | 'tick' | 'penalty' | 'streak';
 
 /** Kinds without a sound only vibrate. */
 const sounds: Partial<Record<FeedbackKind, number>> = {
@@ -17,6 +17,7 @@ const sounds: Partial<Record<FeedbackKind, number>> = {
   slash: require('@/assets/sounds/slash.wav'),
   charge: require('@/assets/sounds/charge.wav'),
   penalty: require('@/assets/sounds/penalty.wav'),
+  streak: require('@/assets/sounds/streak.wav'),
 };
 
 /**
@@ -34,6 +35,7 @@ const vibrations: Record<FeedbackKind, number[]> = {
   confirm: [0, 15, 115, 35],
   charge: [0, 30, 170, 40, 140, 50, 110, 60, 80, 80],
   tick: [0, 10],
+  streak: [350, 20, 160, 20, 160, 25, 155, 30, 150, 40, 290, 240],
   penalty: [0, 20, 100, 260, 120, 160],
 };
 

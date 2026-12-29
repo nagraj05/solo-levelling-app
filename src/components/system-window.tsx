@@ -11,6 +11,7 @@ import Animated, {
 import { CountdownBar } from '@/components/countdown-bar';
 import { LevelUpPage } from '@/components/level-up-page';
 import { PrimaryButton } from '@/components/primary-button';
+import { StreakPage } from '@/components/streak-page';
 import { palette } from '@/constants/palette';
 import { giveFeedback } from '@/lib/feedback';
 import { useSystemStore, type SystemAction, type SystemMessage } from '@/store/system-store';
@@ -32,6 +33,9 @@ export function SystemWindowHost() {
   if (!message) return null;
   if (message.levelUp) {
     return <LevelUpPage key={message.id} levelUp={message.levelUp} onClosed={() => dismiss(message.id)} />;
+  }
+  if (message.streak) {
+    return <StreakPage key={message.id} streak={message.streak} onClosed={() => dismiss(message.id)} />;
   }
   return <SystemWindow key={message.id} message={message} onClosed={() => dismiss(message.id)} />;
 }

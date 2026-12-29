@@ -151,6 +151,7 @@ Tabs: **Quests, Status, Army, Settings**.
 Full-screen or pop-up moments, always skippable with a tap:
 
 - Quest complete, with EXP gained
+- Streak: a full-screen flame every 5 days; its color changes at 10, 20 and 30 days (built)
 - Level up and rank up: full-screen page where the old number shatters into the new one (built)
 - Rank up
 - Dungeon cleared, then shadow extraction

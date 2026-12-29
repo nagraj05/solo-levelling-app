@@ -107,3 +107,12 @@ export function getStreaks(dates: Iterable<string>, today: string, saved: Iterab
 
   return { current, best };
 }
+
+/** A streak is celebrated each time it grows to a multiple of this. */
+export const STREAK_STEP = 5;
+
+/** The last completed days of a streak that has just reached a milestone, oldest first, or null. */
+export function reachedMilestone(before: number, after: number, dates: Iterable<string>) {
+  if (after <= before || after % STREAK_STEP !== 0) return null;
+  return { days: after, lastDates: [...new Set(dates)].sort().slice(-STREAK_STEP) };
+}

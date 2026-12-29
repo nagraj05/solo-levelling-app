@@ -171,3 +171,12 @@ penalty.pad(OPEN, 1.3, [note.E3, 174.61], 0.22);
 penalty.bell(REWARD, note.B4, 0.3, 0.7);
 penalty.bell(REWARD + 0.2, 349.23, 0.36, 0.9);
 save('penalty', penalty, 0.75);
+
+// Five days light up, then the flame catches. Timed to src/components/streak-page.tsx.
+const streak = track(2.9);
+[note.E4, note.B4, note.E5, note.Gs5, note.B5].forEach((freq, i) => streak.bell(0.35 + i * 0.18, freq, 0.34, 0.5));
+streak.whoosh(1.05, 0.6, 1.8);
+streak.boom(1.4, 0.8);
+streak.pad(1.4, 1.4, [note.E4, note.B4, note.Gs5], 0.18);
+[note.E5, note.B5, note.E6].forEach((freq, i) => streak.bell(1.42 + i * 0.07, freq, 0.36, 1.1));
+save('streak', streak, 0.8);

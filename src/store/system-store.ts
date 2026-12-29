@@ -7,6 +7,8 @@ export type SystemAction = { label: string; variant: 'primary' | 'secondary'; on
 
 export type LevelUp = { before: Hunter; after: Hunter; reward: string };
 
+export type StreakMilestone = { days: number; lastDates: string[]; reward?: string };
+
 export type SystemMessage = {
   /** Small label above the title. Defaults to "System". */
   tag?: string;
@@ -22,6 +24,10 @@ export type SystemMessage = {
   actions?: SystemAction[];
   /** Shows the full-screen level-up page instead of a window. It plays its own sounds. */
   levelUp?: LevelUp;
+  /** Shows the full-screen streak page instead of a window. It plays its own sound. */
+  streak?: StreakMilestone;
+  /** Opens as soon as this one closes. */
+  next?: SystemMessage;
   countdown?: { ms: number; onExpire: () => void };
 };
 
@@ -42,5 +48,10 @@ export const useSystemStore = create<SystemState>((set) => ({
   setHeld: (held) => set({ held }),
   announce: (message) => set({ message: { ...message, id: nextId++ } }),
   // Ignore a late dismiss from a window that has already been replaced.
-  dismiss: (id) => set((state) => (state.message?.id === id ? { message: null } : state)),
+  dismiss: (id) => 
+    set((state) => {
+      if (state.message?.id !== id) return state;
+      const { next } = state.message;
+      return { message: next ? { ...next, id: nextId++ } : null };
+    }),
 }));

@@ -4,11 +4,11 @@ import { Alert } from 'react-native';
 
 import { toDateKey } from '@/lib/date';
 import { giveFeedback } from '@/lib/feedback';
-import { getHunter, QUEST_EXP } from '@/lib/system';
+import { getHunter, getStreaks, QUEST_EXP, reachedMilestone } from '@/lib/system';
 import { useChallengeStore } from '@/store/challenge-store';
 import { usePenaltyStore } from '@/store/penalty-store';
 import { sideQuestExp, useSideQuestStore } from '@/store/side-quest-store';
-import { useSystemStore } from '@/store/system-store';
+import { useSystemStore, type SystemMessage } from '@/store/system-store';
 import type { Challenge } from '@/types/challenge';
 import type { Penalty } from '@/types/penalty';
 import type { SideQuest } from '@/types/side-quest';
@@ -23,6 +23,8 @@ type Job = {
   name: string;
   reward: string;
   flashFirst: boolean;
+  /** Keep this quest's own window even when a streak page follows. */
+  keepWindow?: boolean;
 };
 
 function currentHunter() {
@@ -33,18 +35,24 @@ function currentHunter() {
   );
 }
 
+function currentStreak() {
+  const saved = usePenaltyStore.getState().saved.map((day) => day.missedDate);
+  return getStreaks(useChallengeStore.getState().completedDates, toDateKey(), saved).current;
+}
+
 function useToggle() {
   const announce = useSystemStore((state) => state.announce);
   const setHeld = useSystemStore((state) => state.setHeld);
   const busy = useRef(false);
 
-  return async ({ toggle, title, name, reward, flashFirst }: Job) => {
+  return async ({ toggle, title, name, reward, flashFirst, keepWindow }: Job) => {
     // A double tap must not complete the quest and undo it again.
     if (busy.current) return;
     busy.current = true;
     setHeld(true);
     try {
       const before = currentHunter();
+      const streakBefore = currentStreak();
       const completed = await toggle();
       if (!completed) {
         giveFeedback('undo');
@@ -54,17 +62,30 @@ function useToggle() {
       if (flashFirst) await new Promise((resolve) => setTimeout(resolve, FLASH_MS));
 
       const after = currentHunter();
+      const milestone = reachedMilestone(streakBefore, currentStreak(), useChallengeStore.getState().completedDates);
+      const queue: SystemMessage[] = [];
       if (after.level > before.level) {
-        announce({
+        queue.push({
           title: 'Level up',
           body: `You have reached level ${after.level}.`,
           reward,
           feedback: 'level',
           levelUp: { before, after, reward },
         });
-      } else {
-        announce({ title, body: name, reward, feedback: 'quest' });
+      } else if (!milestone || keepWindow) {
+        queue.push({ title, body: name, reward, feedback: 'quest' });
       }
+      if (milestone) {
+        queue.push({
+          title: 'Streak',
+          body: `${milestone.days} days in a row.`,
+          feedback: 'streak',
+          // The reward was already shown if something came first.
+          streak: { ...milestone, reward: queue.length ? undefined : reward },
+        });
+      }
+      const [first, next] = queue;
+      announce({ ...first, next });
     } catch (error) {
       Alert.alert('Not available', error instanceof Error ? error.message : 'Try again.');
     } finally {
@@ -113,6 +134,7 @@ export function useTogglePenalty() {
   return (penalty: Penalty) =>
     run({
       toggle: () => toggle(db, penalty),
+      keepWindow: true,
       title: 'Penalty cleared',
       name: 'Your streak is saved.',
       reward: `${penalty.streak} ${penalty.streak === 1 ? 'day' : 'days'}`,

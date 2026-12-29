@@ -82,6 +82,8 @@ function AppShell() {
           <Stack.Screen name="challenge/[id]" />
           <Stack.Screen name="side-quests" />
           <Stack.Screen name="hunter" />
+          <Stack.Screen name="backup" />
+          <Stack.Screen name="guide" />
           <Stack.Screen name="explore" />
         </Stack.Protected>
         <Stack.Protected guard={profile === null}>
