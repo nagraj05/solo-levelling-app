@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+export const DATABASE_NAME = 'solo-level.db';
 const DATABASE_VERSION = 4;
 
 export async function migrateDatabase(db: SQLiteDatabase) {

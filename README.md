@@ -47,7 +47,8 @@ It works offline and needs no account; only checking for updates uses the intern
 | 🩸 **Penalty quests** | Miss a day, then clear a penalty the next day to save your streak |
 | 🔥 **Celebrations** | Full-screen level-up and rank-up pages, plus a flame every 5 days of a streak |
 | 👤 **Shadow army** | Clear a dungeon, say "Arise", and its shadow joins you |
-| 🔔 **Reminders** | A daily notification at each quest's time, skipped once it's done |
+| 🔔 **Reminders** | A daily notification at each quest's time, in the System's voice, skipped once it's done |
+| 📱 **Widgets** | Hunter status, daily quests and streak on your home screen (Android) |
 | 💾 **Backup** | Save everything to one file and restore it on any phone |
 | ⬆️ **Updates** | Check GitHub for a new version from Settings |
 
@@ -104,6 +105,7 @@ The APK needs a 64-bit (arm64) phone.
 | Animation | Reanimated, react-native-svg |
 | Forms | React Hook Form, Zod |
 | Sound and alerts | expo-audio, expo-notifications |
+| Widgets | react-native-android-widget |
 | Builds | EAS Build |
 
 ---

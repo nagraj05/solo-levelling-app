@@ -75,6 +75,7 @@ async function sync(reminders: Reminder[], completedToday: Set<string>) {
       identifier: reminder.id,
       content: {
         title: reminder.title,
+        subtitle: reminder.subtitle,
         body: reminder.body,
         color: palette.system,
         data: { challengeId: reminder.challengeId },

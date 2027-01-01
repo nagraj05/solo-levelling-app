@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { BookOpen, ChevronRight, Ghost, Save, type LucideIcon } from 'lucide-react-native';
-import { Alert, Linking, Pressable, Switch, Text, View } from 'react-native';
+import { BookOpen, ChevronRight, Ghost, LayoutGrid, Save, type LucideIcon } from 'lucide-react-native';
+import { Alert, Linking, Platform, Pressable, Switch, Text, View } from 'react-native';
 
 import { AvatarPortrait } from '@/components/avatar-portrait';
 import { Screen } from '@/components/screen';
@@ -85,6 +85,12 @@ export default function SettingsScreen() {
       </SystemPanel>
 
       <SystemPanel label="More">
+        {Platform.OS === 'android' ? (
+          <>
+            <SettingLink icon={LayoutGrid} label="Home screen widgets" onPress={() => router.push('/widgets')} />
+            <View className="my-1.5 h-px bg-line" />
+          </>
+        ) : null}
         <SettingLink icon={Save} label="Backup and restore" onPress={() => router.push('/backup')} />
         <View className="my-1.5 h-px bg-line" />
         <SettingLink icon={BookOpen} label="Rules and ranks" onPress={() => router.push('/guide')} />

@@ -55,7 +55,54 @@
           "enableRemoteNotifications": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./node_modules/@expo-google-fonts/rajdhani/600SemiBold/Rajdhani_600SemiBold.ttf",
+            "./node_modules/@expo-google-fonts/rajdhani/700Bold/Rajdhani_700Bold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "HunterStatus",
+              "label": "Hunter status",
+              "description": "Your level, EXP, streak and quests",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-preview/HunterStatus.png",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "DailyQuests",
+              "label": "Daily quests",
+              "description": "Every quest left today",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-preview/DailyQuests.png",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "StreakRing",
+              "label": "Streak",
+              "description": "Your streak and what is left today",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-preview/StreakRing.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

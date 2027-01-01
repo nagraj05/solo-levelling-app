@@ -15,8 +15,9 @@ import { ReminderHost } from '@/components/reminder-host';
 import { SideQuestHost } from '@/components/side-quest-host';
 import { SystemWindowHost } from '@/components/system-window';
 import { WelcomeBack } from '@/components/welcome-back';
+import { WidgetHost } from '@/components/widget-host';
 import { palette } from '@/constants/palette';
-import { migrateDatabase } from '@/db/database';
+import { DATABASE_NAME, migrateDatabase } from '@/db/database';
 import { prepareSounds } from '@/lib/feedback';
 import { useHunterStore } from '@/store/hunter-store';
 
@@ -43,7 +44,7 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <SQLiteProvider databaseName="solo-level.db" onInit={migrateDatabase}>
+    <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDatabase}>
       <ThemeProvider value={appTheme}>
         <StatusBar style="light" />
         <AppShell />
@@ -85,6 +86,7 @@ function AppShell() {
           <Stack.Screen name="hunter" />
           <Stack.Screen name="backup" />
           <Stack.Screen name="guide" />
+          <Stack.Screen name="widgets" />
           <Stack.Screen name="explore" />
         </Stack.Protected>
         <Stack.Protected guard={profile === null}>
@@ -95,6 +97,7 @@ function AppShell() {
       {profile && !greeting ? <PenaltyHost /> : null}
       {profile && !greeting ? <SideQuestHost /> : null}
       {profile && !greeting ? <ReminderHost /> : null}
+      {profile && !greeting ? <WidgetHost /> : null}
       <SystemWindowHost />
       {profile && greeting ? <WelcomeBack profile={profile} onDone={endGreeting} /> : null}
     </>

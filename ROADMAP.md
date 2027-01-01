@@ -290,7 +290,7 @@ Existing challenges must survive every upgrade. When EXP first ships, past compl
 - [x] App icon and splash screen
 - [ ] More shadow art
 - [ ] Accessibility check: text size, contrast, screen reader, reduced motion
-- [ ] Home screen widget for today's quests
+- [x] Home screen widgets: hunter status, daily quests and streak
 - [ ] Final standalone Android build that runs without the dev server
 
 ### Later ideas

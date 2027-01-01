@@ -1,4 +1,5 @@
 import { addDays, fromDateKey, toDateKey } from '@/lib/date';
+import { reminderLine } from '@/lib/reminder-lines';
 import { DUNGEON_DAYS } from '@/lib/system';
 import { parseTime } from '@/lib/time';
 import type { Challenge } from '@/types/challenge';
@@ -14,6 +15,8 @@ export type Reminder = {
   challengeId: string;
   at: Date;
   title: string;
+  /** Small text beside the app's name. */
+  subtitle: string;
   body: string;
 };
 
@@ -25,8 +28,10 @@ export type Reminder = {
 export function planReminders(challenges: Challenge[], loadedFor: string, now: Date): Reminder[] {
   const today = toDateKey(now);
   const reminders: Reminder[] = [];
+  // Oldest first, so a new quest does not change the lines of the others.
+  const ordered = [...challenges].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
-  for (const challenge of challenges) {
+  for (const [order, challenge] of ordered.entries()) {
     const { hours, minutes } = parseTime(challenge.reminderTime);
     for (let index = 0; index < DUNGEON_DAYS; index++) {
       const date = addDays(challenge.startDate, index);
@@ -36,14 +41,15 @@ export function planReminders(challenges: Challenge[], loadedFor: string, now: D
       at.setHours(hours, minutes, 0, 0);
       if (at <= now) continue;
 
-      const target = challenge.targetType === 'numeric' ? `${challenge.targetValue} ${challenge.targetUnit}. ` : '';
-      const day = index + 1 === DUNGEON_DAYS ? 'Boss day.' : `Day ${index + 1} of ${DUNGEON_DAYS}.`;
+      const target = challenge.targetType === 'numeric' ? `: ${challenge.targetValue} ${challenge.targetUnit}` : '';
+      const { title, line } = reminderLine(challenge.name, challenge.startDate, index, order);
       reminders.push({
         id: `${REMINDER_PREFIX}${challenge.id}:${at.getTime()}`,
         challengeId: challenge.id,
         at,
-        title: `Daily quest: ${challenge.name}`,
-        body: `${target}${day} Complete it before midnight.`,
+        title,
+        subtitle: `Day ${index + 1} of ${DUNGEON_DAYS}`,
+        body: `${challenge.name}${target}. ${line}`,
       });
     }
   }
