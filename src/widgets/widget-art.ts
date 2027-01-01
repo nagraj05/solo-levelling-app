@@ -122,7 +122,7 @@ export function flameSvg(size: number, lit: boolean) {
   return svg(
     size,
     size,
-    `<path d="M12 1.5 C13 6 18.5 8.5 18.5 14.5 A6.5 7 0 0 1 5.5 14.5 C5.5 11.5 7 10 8 8 C9 9.5 9.5 10 10 10.5 C11.5 8 12 5 12 1.5Z" fill="${lit ? palette.gold : palette.line}"/>
+    `<path d="M12 1.5 C13 6 18.5 8.5 18.5 14.5 A6.5 7 0 0 1 5.5 14.5 C5.5 11.5 7 10 8 8 C9 9.5 9.5 10 10 10.5 C11.5 8 12 5 12 1.5Z" fill="${lit ? palette.gold : '#3E5A75'}"/>
      <path d="M12 12 C13 14 15 15 15 17.5 A3 3.4 0 0 1 9 17.5 C9 15.5 11 14.5 12 12Z" fill="${lit ? '#FFF1D0' : palette.muted}"/>`,
     '0 0 24 24',
   );

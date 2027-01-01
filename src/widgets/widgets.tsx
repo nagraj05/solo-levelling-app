@@ -77,10 +77,15 @@ function HunterStatus({ width, height, data }: Size & { data: WidgetData }) {
   const { hunter, profile, quests, streak } = data;
   const color = rankColor(hunter.rank) as Hex;
   const avatar = getAvatar(profile.avatar);
-  const portrait = Math.round(Math.min(height - 36, width * 0.3, 112));
+  const tall = height >= 180 && width >= 300;
+  const portrait = Math.round(Math.min(height - 36, width * (tall ? 0.36 : 0.3), 150));
   const column = width - portrait - 18 * 2 - 14;
   const roomy = height >= 125;
   const done = countDone(quests);
+  const small = tall ? 15 : 13;
+  const bar = tall ? 12 : 9;
+  const unit = tall || column >= 180 ? ' EXP' : '';
+  const exp = <Label text={`${hunter.levelExp}/${hunter.nextLevelExp}${unit}`} style={{ fontSize: small }} />;
 
   return (
     <Window
@@ -104,13 +109,13 @@ function HunterStatus({ width, height, data }: Size & { data: WidgetData }) {
             <FlexWidget style={{ width: column - 44 }}>
               <Label
                 text={profile.name.toUpperCase()}
-                style={{ fontFamily: DISPLAY, fontSize: roomy ? 22 : 18, color: palette.ink }}
+                style={{ fontFamily: DISPLAY, fontSize: tall ? 27 : roomy ? 22 : 18, color: palette.ink }}
               />
               <Label
                 text={`LEVEL ${hunter.level}`}
                 style={{
                   fontFamily: DISPLAY,
-                  fontSize: roomy ? 17 : 14,
+                  fontSize: tall ? 20 : roomy ? 17 : 14,
                   color: palette.system,
                   letterSpacing: 1.5,
                 }}
@@ -121,9 +126,10 @@ function HunterStatus({ width, height, data }: Size & { data: WidgetData }) {
             </Stack>
           </FlexWidget>
           <SvgWidget
-            svg={barSvg(column, 9, hunter.levelExp / hunter.nextLevelExp)}
-            style={{ width: column, height: 9, marginTop: 7 }}
+            svg={barSvg(column, bar, hunter.levelExp / hunter.nextLevelExp)}
+            style={{ width: column, height: bar, marginTop: 7 }}
           />
+          {tall ? <FlexWidget style={{ marginTop: 6 }}>{exp}</FlexWidget> : null}
           {roomy ? (
             <FlexWidget
               style={{
@@ -131,16 +137,19 @@ function HunterStatus({ width, height, data }: Size & { data: WidgetData }) {
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginTop: 7,
+                marginTop: tall ? 4 : 7,
               }}>
-              <Label text={`${hunter.levelExp}/${hunter.nextLevelExp} EXP`} />
+              {tall ? null : exp}
               <FlexWidget style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <SvgWidget svg={flameSvg(17, streak > 0)} style={{ width: 17, height: 17, marginRight: 3 }} />
-                <Label text={String(streak)} style={{ fontFamily: DISPLAY, fontSize: 15, color: palette.gold }} />
+                <SvgWidget svg={flameSvg(small + 4, streak > 0)} style={{ width: small + 4, height: small + 4, marginRight: 3 }} />
+                <Label text={String(streak)} style={{ fontFamily: DISPLAY, fontSize: small + 2, color: palette.gold }} />
               </FlexWidget>
               <Label
                 text={quests.length ? `${done}/${quests.length} quests` : 'No quests'}
-                style={{ color: quests.length && done === quests.length ? palette.success : palette.muted }}
+                style={{
+                  fontSize: small,
+                  color: quests.length && done === quests.length ? palette.success : palette.muted,
+                }}
               />
             </FlexWidget>
           ) : null}

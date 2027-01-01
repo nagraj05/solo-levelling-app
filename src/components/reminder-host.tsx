@@ -29,7 +29,7 @@ export function ReminderHost() {
     return () => subscription.remove();
   }, [refresh]);
 
-  // Hunters who awakened before reminders existed were never asked.
+  // Hunters who awakened before reminders existed, or whose progress came back after a reinstall, were never asked.
   useEffect(() => {
     const { asked, ask } = useReminderStore.getState();
     if (!enabled || allowed !== false || asked) return;
